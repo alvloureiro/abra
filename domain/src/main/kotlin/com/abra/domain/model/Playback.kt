@@ -16,7 +16,16 @@ data class AudioPlaybackState(
 ) {
     val isActive: Boolean
         get() = status == PlaybackStatus.PLAYING || status == PlaybackStatus.PAUSED
+
+    /** True while narration may resume without leaving the reader (includes segment load). */
+    val blocksInterstitialAds: Boolean
+        get() = status.blocksInterstitialAds()
 }
+
+fun PlaybackStatus.blocksInterstitialAds(): Boolean =
+    this == PlaybackStatus.LOADING ||
+        this == PlaybackStatus.PLAYING ||
+        this == PlaybackStatus.PAUSED
 
 enum class PlaybackStatus {
     IDLE,
