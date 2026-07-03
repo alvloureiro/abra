@@ -13,7 +13,10 @@ import androidx.lifecycle.lifecycleScope
 import com.abra.data.monetization.CurrentActivityHolder
 import com.abra.domain.monetization.usecase.RefreshAdConsentInfoUseCase
 import com.abra.domain.monetization.usecase.RequestAdConsentUseCase
+import com.abra.monetization.AdInterstitialCoordinator
+import com.abra.monetization.ListeningSessionTracker
 import com.abra.presentation.monetization.BannerAdCompositor
+import com.abra.presentation.navigation.ListenSessionCallbacks
 import com.abra.presentation.ui.AbraApp
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -29,6 +32,10 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var bannerAdCompositor: BannerAdCompositor
 
+    @Inject lateinit var listeningSessionTracker: ListeningSessionTracker
+
+    @Inject lateinit var adInterstitialCoordinator: AdInterstitialCoordinator
+
     private val notificationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
@@ -36,8 +43,21 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         requestNotificationPermissionIfNeeded()
+        val listenSessionCallbacks =
+            ListenSessionCallbacks(
+                onEnterListenTab = { listeningSessionTracker.onEnterListenTab() },
+                onExitListenTab = {
+                    lifecycleScope.launch {
+                        adInterstitialCoordinator.onListenTabExit()
+                    }
+                },
+                onPlaybackUpdate = { listeningSessionTracker.onPlaybackUpdate(it) },
+            )
         setContent {
-            AbraApp(bannerAdCompositor = bannerAdCompositor)
+            AbraApp(
+                bannerAdCompositor = bannerAdCompositor,
+                listenSessionCallbacks = listenSessionCallbacks,
+            )
         }
     }
 
