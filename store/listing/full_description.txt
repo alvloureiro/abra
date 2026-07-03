@@ -2,11 +2,11 @@ Abra turns your PDF ebooks into audio you can listen to anywhere — privately, 
 
 Import PDFs from your phone or cloud storage, and Abra extracts the text and reads it aloud using your device's text-to-speech voices. Pick up where you left off with automatic progress tracking.
 
-<b>Private by design</b>
+<b>Free with respectful ads</b>
+• Supported by ads in the library — never during playback
+• Optional ad consent controls where required by law
+• Your PDF files stay on your device
 • No account required
-• No ads or analytics
-• Your files stay on your device
-• No unnecessary permissions
 
 <b>Built for listening</b>
 • Import PDFs with the system file picker

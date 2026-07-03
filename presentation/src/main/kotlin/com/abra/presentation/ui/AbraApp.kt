@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.abra.presentation.library.LibraryRoute
+import com.abra.presentation.monetization.BannerAdCompositor
 import com.abra.presentation.player.NowPlayingRoute
 import com.abra.presentation.player.NowPlayingViewModel
 import com.abra.presentation.player.shouldShowMiniPlayerBar
@@ -24,7 +25,9 @@ import com.abra.presentation.settings.SettingsRoute
 import com.abra.presentation.ui.theme.AbraTheme
 
 @Composable
-fun AbraApp() {
+fun AbraApp(
+    bannerAdCompositor: BannerAdCompositor,
+) {
     AbraTheme {
         var destination by rememberSaveable { mutableStateOf(MainDestination.Library) }
         var selectedEbookId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -68,6 +71,7 @@ fun AbraApp() {
                 MainDestination.Library ->
                     LibraryRoute(
                         modifier = Modifier.padding(innerPadding),
+                        bannerCompositor = bannerAdCompositor,
                         onListen = { ebookId ->
                             selectedEbookId = ebookId
                             destination = MainDestination.Listen

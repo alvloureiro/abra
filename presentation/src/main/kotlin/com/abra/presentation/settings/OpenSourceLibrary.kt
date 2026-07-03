@@ -33,4 +33,14 @@ internal val openSourceLibraries =
             licenseName = "Apache License 2.0",
             url = "https://github.com/TomRoush/PdfBox-Android",
         ),
+        OpenSourceLibrary(
+            name = "Google Play services ads (AdMob)",
+            licenseName = "Google Terms of Service",
+            url = "https://developers.google.com/admob/android/quick-start",
+        ),
+        OpenSourceLibrary(
+            name = "Google User Messaging Platform (UMP)",
+            licenseName = "Google Terms of Service",
+            url = "https://developers.google.com/admob/ump/android/quick-start",
+        ),
     )

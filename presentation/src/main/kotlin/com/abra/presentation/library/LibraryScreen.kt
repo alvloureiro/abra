@@ -32,10 +32,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.abra.domain.model.Ebook
 import com.abra.domain.model.EbookExtractionStatus
+import com.abra.presentation.monetization.AdBannerSlot
+import com.abra.presentation.monetization.BannerAdCompositor
 
 @Composable
 fun LibraryRoute(
     onListen: (String) -> Unit,
+    bannerCompositor: BannerAdCompositor,
     modifier: Modifier = Modifier,
     viewModel: LibraryViewModel = hiltViewModel(),
 ) {
@@ -52,6 +55,7 @@ fun LibraryRoute(
         state = state,
         onImport = { importLauncher.launch(arrayOf("application/pdf")) },
         onListen = onListen,
+        bannerCompositor = bannerCompositor,
         modifier = modifier,
     )
 }
@@ -61,6 +65,7 @@ private fun LibraryScreen(
     state: LibraryUiState,
     onImport: () -> Unit,
     onListen: (String) -> Unit,
+    bannerCompositor: BannerAdCompositor,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -98,6 +103,11 @@ private fun LibraryScreen(
                 Text(if (state.isImporting) "Importing" else "Add PDF")
             }
         }
+
+        AdBannerSlot(
+            state = state.bannerAdState,
+            bannerCompositor = bannerCompositor,
+        )
 
         state.errorMessage?.let { message ->
             Text(

@@ -23,3 +23,8 @@
     public static **[] values();
     public static ** valueOf(java.lang.String);
 }
+
+# Google Mobile Ads SDK and User Messaging Platform (UMP).
+-keep class com.google.android.gms.ads.** { *; }
+-keep class com.google.android.ump.** { *; }
+-dontwarn com.google.android.gms.ads.**

@@ -18,6 +18,11 @@ fun releaseSigningProperty(name: String): String? {
     return localProperties.getProperty(name) ?: System.getenv(name)
 }
 
+fun adMobProperty(
+    name: String,
+    defaultValue: String,
+): String = releaseSigningProperty(name) ?: defaultValue
+
 android {
     namespace = "com.abra"
     compileSdk = 36
@@ -29,6 +34,32 @@ android {
         versionCode = 1
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        val testAppId = "ca-app-pub-3940256099942544~3347511713"
+        val testBannerUnit = "ca-app-pub-3940256099942544/6300978111"
+        val testInterstitialUnit = "ca-app-pub-3940256099942544/1033173712"
+
+        buildConfigField(
+            "String",
+            "ADMOB_APP_ID",
+            "\"${adMobProperty("abra.admob.app.id", testAppId)}\"",
+        )
+        buildConfigField(
+            "String",
+            "ADMOB_BANNER_UNIT_ID",
+            "\"${adMobProperty("abra.admob.banner.unit", testBannerUnit)}\"",
+        )
+        buildConfigField(
+            "String",
+            "ADMOB_INTERSTITIAL_UNIT_ID",
+            "\"${adMobProperty("abra.admob.interstitial.unit", testInterstitialUnit)}\"",
+        )
+        manifestPlaceholders["admobAppId"] = adMobProperty("abra.admob.app.id", testAppId)
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
     }
 
     signingConfigs {
@@ -44,9 +75,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("boolean", "USE_TEST_ADS", "true")
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            buildConfigField("boolean", "USE_TEST_ADS", "false")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -56,10 +91,6 @@ android {
                 signingConfig = releaseSigning
             }
         }
-    }
-
-    buildFeatures {
-        compose = true
     }
 
     lint {
@@ -98,6 +129,7 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.activity.compose)
     implementation(libs.datastore.preferences)
+    implementation(libs.lifecycle.runtime.ktx)
     implementation(libs.hilt.android)
     implementation(libs.errorprone.annotations)
     implementation(libs.room.runtime)

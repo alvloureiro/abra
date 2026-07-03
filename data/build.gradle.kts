@@ -51,6 +51,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     api(libs.coroutines.core)
     api(libs.datastore.core)
+    api(libs.datastore.preferences)
     api(libs.datastore.preferences.core)
     api(libs.hilt.android)
     api(libs.javax.inject)
@@ -59,6 +60,8 @@ dependencies {
         exclude(group = "org.bouncycastle", module = "bcprov-jdk15to18")
         exclude(group = "org.bouncycastle", module = "bcutil-jdk15to18")
     }
+    implementation(libs.play.services.ads)
+    implementation(libs.user.messaging.platform)
     api(libs.room.runtime)
 
     ksp(libs.hilt.compiler)

@@ -55,6 +55,7 @@ fun SettingsRoute(
             onLanguageSelected = viewModel::selectLanguage,
             onVoiceProfileSelected = viewModel::selectVoiceProfile,
             onVoiceSelected = viewModel::selectVoice,
+            onManageAdConsent = viewModel::manageAdConsent,
             onOpenLicenses = { showLicenses = true },
             modifier = modifier,
         )
@@ -67,6 +68,7 @@ private fun SettingsScreen(
     onLanguageSelected: (LanguageOption) -> Unit,
     onVoiceProfileSelected: (VoiceProfile) -> Unit,
     onVoiceSelected: (String?) -> Unit,
+    onManageAdConsent: () -> Unit,
     onOpenLicenses: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -102,13 +104,17 @@ private fun SettingsScreen(
             onVoiceSelected = onVoiceSelected,
         )
 
-        AboutSection(
-            versionName = versionName,
+        AdsAndPrivacySection(
             onPrivacyPolicyClick = {
                 context.startActivity(
                     Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)),
                 )
             },
+            onManageAdConsentClick = onManageAdConsent,
+        )
+
+        AboutSection(
+            versionName = versionName,
             onSourceRepositoryClick = {
                 context.startActivity(
                     Intent(Intent.ACTION_VIEW, Uri.parse(SOURCE_REPOSITORY_URL)),
@@ -178,9 +184,41 @@ private fun VoiceSettingsContent(
 }
 
 @Composable
+private fun AdsAndPrivacySection(
+    onPrivacyPolicyClick: () -> Unit,
+    onManageAdConsentClick: () -> Unit,
+) {
+    SettingsSection(title = "Ads & privacy") {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text =
+                    "Abra is free to use and supported by ads shown in the library " +
+                        "between listening sessions — never during playback. " +
+                        "Your PDF files stay on your device.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text =
+                    "Ad partners may collect device identifiers and interaction data " +
+                        "to show and measure ads. This is separate from your ebook content.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = "An ad-free upgrade is planned for a future release.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            AboutLink(text = "Manage ad consent", onClick = onManageAdConsentClick)
+            AboutLink(text = "Privacy policy", onClick = onPrivacyPolicyClick)
+        }
+    }
+}
+
+@Composable
 private fun AboutSection(
     versionName: String,
-    onPrivacyPolicyClick: () -> Unit,
     onSourceRepositoryClick: () -> Unit,
     onOpenLicensesClick: () -> Unit,
 ) {
@@ -193,7 +231,6 @@ private fun AboutSection(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            AboutLink(text = "Privacy policy", onClick = onPrivacyPolicyClick)
             AboutLink(text = "Open source licenses", onClick = onOpenLicensesClick)
             AboutLink(text = "Source code", onClick = onSourceRepositoryClick)
         }
