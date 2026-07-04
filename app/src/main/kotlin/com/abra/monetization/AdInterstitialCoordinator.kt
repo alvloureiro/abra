@@ -40,13 +40,14 @@ class AdInterstitialCoordinator
                 return
             }
 
+            val interstitialShownThisVisit = listeningSessionTracker.hasShownInterstitialThisVisit()
             val eligibility =
                 evaluateInterstitialEligibility(
                     consent = consent,
                     playback = playback,
                     session = session,
                     hasCompletedFirstListenSession = completedFirstSession,
-                    interstitialShownThisVisit = listeningSessionTracker.hasShownInterstitialThisVisit(),
+                    interstitialShownThisVisit = interstitialShownThisVisit,
                 )
             if (eligibility !is InterstitialEligibility.Eligible) {
                 return
@@ -63,6 +64,7 @@ class AdInterstitialCoordinator
             }
         }
 
-        private fun sessionQualifiesForFirstSessionMark(session: ListeningSessionSnapshot): Boolean =
-            InterstitialCapPolicy.sessionQualifies(session)
+        private fun sessionQualifiesForFirstSessionMark(
+            session: ListeningSessionSnapshot,
+        ): Boolean = InterstitialCapPolicy.sessionQualifies(session)
     }

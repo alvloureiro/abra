@@ -1,6 +1,7 @@
 package com.abra.presentation.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -17,11 +18,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.abra.domain.model.AudioPlaybackState
 import com.abra.presentation.library.LibraryRoute
 import com.abra.presentation.monetization.BannerAdCompositor
 import com.abra.presentation.navigation.ListenSessionCallbacks
 import com.abra.presentation.player.NowPlayingRoute
 import com.abra.presentation.player.NowPlayingViewModel
+import com.abra.presentation.player.NowPlayingUiState
 import com.abra.presentation.player.shouldShowMiniPlayerBar
 import com.abra.presentation.reader.ReaderRoute
 import com.abra.presentation.settings.SettingsRoute
@@ -39,21 +42,13 @@ fun AbraApp(
         val nowPlayingViewModel: NowPlayingViewModel = hiltViewModel()
         val nowPlayingState by nowPlayingViewModel.uiState.collectAsStateWithLifecycle()
 
-        LaunchedEffect(destination) {
-            if (destination == MainDestination.Listen && previousDestination != MainDestination.Listen) {
-                listenSessionCallbacks.onEnterListenTab()
-            }
-            if (previousDestination == MainDestination.Listen && destination != MainDestination.Listen) {
-                listenSessionCallbacks.onExitListenTab()
-            }
-            previousDestination = destination
-        }
-
-        LaunchedEffect(destination, nowPlayingState.playbackState) {
-            if (destination == MainDestination.Listen) {
-                listenSessionCallbacks.onPlaybackUpdate(nowPlayingState.playbackState)
-            }
-        }
+        ListenTabSessionEffects(
+            destination = destination,
+            previousDestination = previousDestination,
+            onPreviousDestinationChange = { previousDestination = it },
+            playbackState = nowPlayingState.playbackState,
+            listenSessionCallbacks = listenSessionCallbacks,
+        )
 
         val showMiniPlayer =
             shouldShowMiniPlayerBar(
@@ -65,53 +60,120 @@ fun AbraApp(
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
-                Column {
-                    NowPlayingRoute(
-                        visible = showMiniPlayer,
-                        onExpand = {
-                            nowPlayingState.playbackState.ebookId?.let { ebookId ->
-                                selectedEbookId = ebookId
-                            }
-                            destination = MainDestination.Listen
-                        },
-                        viewModel = nowPlayingViewModel,
-                    )
-                    NavigationBar {
-                        MainDestination.entries.forEach { item ->
-                            NavigationBarItem(
-                                selected = destination == item,
-                                onClick = { destination = item },
-                                label = { Text(item.label) },
-                                icon = { Text(item.iconLabel) },
-                            )
-                        }
-                    }
-                }
+                AbraBottomBar(
+                    showMiniPlayer = showMiniPlayer,
+                    destination = destination,
+                    nowPlayingState = nowPlayingState,
+                    nowPlayingViewModel = nowPlayingViewModel,
+                    onExpandListen = { ebookId ->
+                        selectedEbookId = ebookId
+                        destination = MainDestination.Listen
+                    },
+                    onDestinationChange = { destination = it },
+                )
             },
         ) { innerPadding ->
-            when (destination) {
-                MainDestination.Library ->
-                    LibraryRoute(
-                        modifier = Modifier.padding(innerPadding),
-                        bannerCompositor = bannerAdCompositor,
-                        onListen = { ebookId ->
-                            selectedEbookId = ebookId
-                            destination = MainDestination.Listen
-                        },
-                    )
+            AbraMainContent(
+                destination = destination,
+                selectedEbookId = selectedEbookId,
+                innerPadding = innerPadding,
+                bannerAdCompositor = bannerAdCompositor,
+                onListen = { ebookId ->
+                    selectedEbookId = ebookId
+                    destination = MainDestination.Listen
+                },
+            )
+        }
+    }
+}
 
-                MainDestination.Listen ->
-                    ReaderRoute(
-                        ebookId = selectedEbookId,
-                        modifier = Modifier.padding(innerPadding),
-                    )
+@Composable
+private fun ListenTabSessionEffects(
+    destination: MainDestination,
+    previousDestination: MainDestination,
+    onPreviousDestinationChange: (MainDestination) -> Unit,
+    playbackState: AudioPlaybackState,
+    listenSessionCallbacks: ListenSessionCallbacks,
+) {
+    LaunchedEffect(destination) {
+        val enteringListen =
+            destination == MainDestination.Listen &&
+                previousDestination != MainDestination.Listen
+        val leavingListen =
+            previousDestination == MainDestination.Listen &&
+                destination != MainDestination.Listen
+        if (enteringListen) {
+            listenSessionCallbacks.onEnterListenTab()
+        }
+        if (leavingListen) {
+            listenSessionCallbacks.onExitListenTab()
+        }
+        onPreviousDestinationChange(destination)
+    }
 
-                MainDestination.Settings ->
-                    SettingsRoute(
-                        modifier = Modifier.padding(innerPadding),
-                    )
+    LaunchedEffect(destination, playbackState) {
+        if (destination == MainDestination.Listen) {
+            listenSessionCallbacks.onPlaybackUpdate(playbackState)
+        }
+    }
+}
+
+@Composable
+private fun AbraBottomBar(
+    showMiniPlayer: Boolean,
+    destination: MainDestination,
+    nowPlayingState: NowPlayingUiState,
+    nowPlayingViewModel: NowPlayingViewModel,
+    onExpandListen: (String) -> Unit,
+    onDestinationChange: (MainDestination) -> Unit,
+) {
+    Column {
+        NowPlayingRoute(
+            visible = showMiniPlayer,
+            onExpand = {
+                nowPlayingState.playbackState.ebookId?.let(onExpandListen)
+            },
+            viewModel = nowPlayingViewModel,
+        )
+        NavigationBar {
+            MainDestination.entries.forEach { item ->
+                NavigationBarItem(
+                    selected = destination == item,
+                    onClick = { onDestinationChange(item) },
+                    label = { Text(item.label) },
+                    icon = { Text(item.iconLabel) },
+                )
             }
         }
+    }
+}
+
+@Composable
+private fun AbraMainContent(
+    destination: MainDestination,
+    selectedEbookId: String?,
+    innerPadding: PaddingValues,
+    bannerAdCompositor: BannerAdCompositor,
+    onListen: (String) -> Unit,
+) {
+    when (destination) {
+        MainDestination.Library ->
+            LibraryRoute(
+                modifier = Modifier.padding(innerPadding),
+                bannerCompositor = bannerAdCompositor,
+                onListen = onListen,
+            )
+
+        MainDestination.Listen ->
+            ReaderRoute(
+                ebookId = selectedEbookId,
+                modifier = Modifier.padding(innerPadding),
+            )
+
+        MainDestination.Settings ->
+            SettingsRoute(
+                modifier = Modifier.padding(innerPadding),
+            )
     }
 }
 

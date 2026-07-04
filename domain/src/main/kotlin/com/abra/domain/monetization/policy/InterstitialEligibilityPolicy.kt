@@ -4,6 +4,7 @@ import com.abra.domain.model.AudioPlaybackState
 import com.abra.domain.monetization.model.AdConsentState
 import com.abra.domain.monetization.model.AdPlacement
 import com.abra.domain.monetization.model.InterstitialEligibility
+import com.abra.domain.monetization.model.InterstitialEligibility.Ineligible.Reason
 import com.abra.domain.monetization.model.ListeningSessionSnapshot
 import com.abra.domain.monetization.model.canRequestAds
 
@@ -15,35 +16,38 @@ object InterstitialEligibilityPolicy {
         hasCompletedFirstListenSession: Boolean,
         interstitialShownThisVisit: Boolean,
     ): InterstitialEligibility {
-        if (!consent.canRequestAds()) {
-            return InterstitialEligibility.Ineligible(InterstitialEligibility.Ineligible.Reason.NoConsent)
-        }
-        if (playback.blocksInterstitialAds) {
-            return InterstitialEligibility.Ineligible(
-                InterstitialEligibility.Ineligible.Reason.PlaybackActive,
+        val reason =
+            ineligibleReason(
+                consent = consent,
+                playback = playback,
+                session = session,
+                hasCompletedFirstListenSession = hasCompletedFirstListenSession,
+                interstitialShownThisVisit = interstitialShownThisVisit,
             )
-        }
-        if (!InterstitialCapPolicy.sessionQualifies(session)) {
-            return InterstitialEligibility.Ineligible(InterstitialEligibility.Ineligible.Reason.TooShort)
-        }
-        if (!hasCompletedFirstListenSession) {
-            return InterstitialEligibility.Ineligible(InterstitialEligibility.Ineligible.Reason.FirstSession)
-        }
-        if (!InterstitialCapPolicy.visitCapAllowsShow(interstitialShownThisVisit)) {
-            return InterstitialEligibility.Ineligible(InterstitialEligibility.Ineligible.Reason.CapReached)
-        }
-        if (
+        return reason?.let { InterstitialEligibility.Ineligible(it) }
+            ?: InterstitialEligibility.Eligible
+    }
+
+    private fun ineligibleReason(
+        consent: AdConsentState,
+        playback: AudioPlaybackState,
+        session: ListeningSessionSnapshot,
+        hasCompletedFirstListenSession: Boolean,
+        interstitialShownThisVisit: Boolean,
+    ): Reason? =
+        when {
+            !consent.canRequestAds() -> Reason.NoConsent
+            playback.blocksInterstitialAds -> Reason.PlaybackActive
+            !InterstitialCapPolicy.sessionQualifies(session) -> Reason.TooShort
+            !hasCompletedFirstListenSession -> Reason.FirstSession
+            !InterstitialCapPolicy.visitCapAllowsShow(interstitialShownThisVisit) ->
+                Reason.CapReached
             !AdEligibilityPolicy.canShowPlacement(
                 placement = AdPlacement.SessionEndInterstitial,
                 consent = consent,
                 isOnListenTab = false,
                 playback = playback,
-            )
-        ) {
-            return InterstitialEligibility.Ineligible(
-                InterstitialEligibility.Ineligible.Reason.PlaybackActive,
-            )
+            ) -> Reason.PlaybackActive
+            else -> null
         }
-        return InterstitialEligibility.Eligible
-    }
 }

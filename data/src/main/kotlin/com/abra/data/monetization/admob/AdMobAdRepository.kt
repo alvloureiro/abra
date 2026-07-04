@@ -118,8 +118,9 @@ class AdMobAdRepository
 
         override suspend fun showInterstitial(placement: AdPlacement): AdShowResult {
             if (placement != AdPlacement.SessionEndInterstitial) return AdShowResult.Skipped
-            val ad = interstitialAd ?: return AdShowResult.NotReady
-            val activity = currentActivityHolder.getActivity() ?: return AdShowResult.NotReady
+            val ad = interstitialAd
+            val activity = currentActivityHolder.getActivity()
+            if (ad == null || activity == null) return AdShowResult.NotReady
             return withContext(Dispatchers.Main) {
                 suspendCancellableCoroutine { continuation ->
                     ad.fullScreenContentCallback =

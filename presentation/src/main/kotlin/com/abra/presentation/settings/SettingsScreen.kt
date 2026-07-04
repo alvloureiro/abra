@@ -2,9 +2,9 @@ package com.abra.presentation.settings
 
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import androidx.compose.foundation.clickable
+import androidx.core.net.toUri
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -107,7 +107,7 @@ private fun SettingsScreen(
         AdsAndPrivacySection(
             onPrivacyPolicyClick = {
                 context.startActivity(
-                    Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)),
+                    Intent(Intent.ACTION_VIEW, PRIVACY_POLICY_URL.toUri()),
                 )
             },
             onManageAdConsentClick = onManageAdConsent,
@@ -117,7 +117,7 @@ private fun SettingsScreen(
             versionName = versionName,
             onSourceRepositoryClick = {
                 context.startActivity(
-                    Intent(Intent.ACTION_VIEW, Uri.parse(SOURCE_REPOSITORY_URL)),
+                    Intent(Intent.ACTION_VIEW, SOURCE_REPOSITORY_URL.toUri()),
                 )
             },
             onOpenLicensesClick = onOpenLicenses,

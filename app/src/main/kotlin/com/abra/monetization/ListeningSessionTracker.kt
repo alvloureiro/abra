@@ -21,7 +21,10 @@ class ListeningSessionTracker
         }
 
         fun onPlaybackUpdate(playback: AudioPlaybackState) {
-            if (playback.status == PlaybackStatus.PLAYING || playback.status == PlaybackStatus.PAUSED) {
+            val isActivePlayback =
+                playback.status == PlaybackStatus.PLAYING ||
+                    playback.status == PlaybackStatus.PAUSED
+            if (isActivePlayback) {
                 if (playback.segmentIndex > maxSegmentIndex) {
                     maxSegmentIndex = playback.segmentIndex
                 }
