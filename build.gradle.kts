@@ -2,8 +2,8 @@ import org.gradle.api.artifacts.ProjectDependency
 
 buildscript {
     dependencies {
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.0")
-        classpath("com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.9")
+        classpath(libs.kotlin.gradle.plugin)
+        classpath(libs.symbol.processing.gradle.plugin)
     }
 }
 
@@ -124,16 +124,97 @@ tasks.register("installQualityHooks") {
     dependsOn("addKtlintCheckGitPreCommitHook")
 }
 
-tasks.register("qualityGate") {
+tasks.register("validateNewCodeHasTests") {
     group = "verification"
-    description = "Runs the fail-fast code health gate."
+    description =
+        "Requires unit tests for new UseCase, Policy, and ViewModel files vs origin/develop."
+
+    doLast {
+        fun gitLines(vararg args: String): List<String> {
+            val output =
+                providers
+                    .exec {
+                        commandLine(args.toList())
+                        isIgnoreExitValue = true
+                    }.standardOutput
+                    .asText
+                    .get()
+            return output
+                .lineSequence()
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .toList()
+        }
+
+        val mergeBase =
+            gitLines("git", "merge-base", "HEAD", "origin/develop").firstOrNull()
+        if (mergeBase.isNullOrBlank()) {
+            logger.warn(
+                "validateNewCodeHasTests: skipped — could not resolve merge-base with origin/develop",
+            )
+            return@doLast
+        }
+
+        val changedFiles =
+            gitLines("git", "diff", "--name-only", "--diff-filter=AR", mergeBase, "HEAD")
+        if (changedFiles.isEmpty()) {
+            return@doLast
+        }
+
+        val sourcePatterns =
+            listOf(
+                Regex("""^domain/src/main/kotlin/.+/usecase/.+UseCase\.kt$"""),
+                Regex("""^domain/src/main/kotlin/.+/policy/.+Policy\.kt$"""),
+                Regex("""^presentation/src/main/kotlin/.+ViewModel\.kt$"""),
+            )
+
+        val untested = mutableListOf<String>()
+        changedFiles.forEach { path ->
+            if (sourcePatterns.none { it.matches(path) }) {
+                return@forEach
+            }
+            val simpleName = path.substringAfterLast('/').removeSuffix(".kt")
+            val testFileName = "${simpleName}Test.kt"
+            val modulePrefix = path.substringBefore("/src/main/")
+            val testRoot = "$modulePrefix/src/test/kotlin"
+            val hasTest =
+                changedFiles.any { candidate ->
+                    candidate.startsWith(testRoot) && candidate.endsWith(testFileName)
+                } ||
+                    file(testRoot).walkTopDown().any { it.name == testFileName }
+            if (!hasTest) {
+                untested += path
+            }
+        }
+
+        check(untested.isEmpty()) {
+            buildString {
+                appendLine("New logic files require matching *Test.kt under the same module:")
+                untested.forEach { appendLine("  - $it") }
+            }
+        }
+    }
+}
+
+tasks.register("architectureGate") {
+    group = "verification"
+    description = "Runs local architecture, static analysis, and test gate (no NVD network)."
     dependsOn(
         "validateModuleBoundaries",
         "staticAnalysis",
-        "dependencyHealth",
+        "validateNewCodeHasTests",
         ":domain:test",
         ":data:testDebugUnitTest",
         ":presentation:testDebugUnitTest",
         ":app:assembleDebug",
+    )
+}
+
+tasks.register("qualityGate") {
+    group = "verification"
+    description = "Runs architectureGate plus dependency health (NVD network in CI)."
+    dependsOn(
+        "architectureGate",
+        "dependencyHealth",
     )
 }

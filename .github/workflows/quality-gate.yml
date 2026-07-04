@@ -28,7 +28,15 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Run quality gate
+      - name: Cache Dependency-Check NVD data
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/dependency-check-data
+          key: dependency-check-nvd-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: |
+            dependency-check-nvd-${{ runner.os }}-
+
+      - name: Run quality gate (architecture + NVD + tests)
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: ./gradlew qualityGate

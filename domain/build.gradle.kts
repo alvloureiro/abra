@@ -13,6 +13,7 @@ dependencies {
 
     testImplementation(libs.coroutines.test)
     testImplementation(libs.junit)
+    testImplementation(libs.archunit.junit4)
 }
 
 ktlint {

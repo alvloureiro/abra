@@ -85,9 +85,9 @@ style:
   ForbiddenComment:
     active: true
     comments:
-      - TODO:
-      - FIXME:
-      - STOPSHIP:
+      - 'TODO:'
+      - 'FIXME:'
+      - 'STOPSHIP:'
     allowedPatterns: ''
   MagicNumber:
     active: false
