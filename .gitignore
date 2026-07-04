@@ -13,3 +13,7 @@ captures/
 externalNativeBuild/
 local.properties
 */build/
+
+# Pipeline working documents (local only — never commit)
+docs/ba/
+docs/roadmap/
