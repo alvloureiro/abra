@@ -24,9 +24,14 @@ dependencyCheck {
     formats = listOf("HTML", "JSON")
     analyzers.assemblyEnabled = false
     suppressionFile = "$rootDir/config/dependency-check/suppressions.xml"
-    providers.environmentVariable("NVD_API_KEY").orNull?.let { apiKey ->
+    val nvdApiKey =
+        providers
+            .environmentVariable("NVD_API_KEY")
+            .orElse(providers.systemProperty("NVD_API_KEY"))
+    nvdApiKey.orNull?.let { apiKey ->
         nvd.apiKey = apiKey
     }
+    nvd.validForHours = 24
 }
 
 ktlint {

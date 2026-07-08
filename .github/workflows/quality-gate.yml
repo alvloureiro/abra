@@ -33,9 +33,18 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.gradle/dependency-check-data
-          key: dependency-check-nvd-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          key: dependency-check-nvd-${{ runner.os }}-v2-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: |
-            dependency-check-nvd-${{ runner.os }}-
+            dependency-check-nvd-${{ runner.os }}-v2-
+
+      - name: Verify NVD API key
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: |
+          if [ -z "$NVD_API_KEY" ]; then
+            echo "::error::NVD_API_KEY secret is not set. Add it under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
 
       - name: Run quality gate (architecture + NVD + tests)
         env:
