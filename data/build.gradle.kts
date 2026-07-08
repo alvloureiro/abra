@@ -48,20 +48,25 @@ ksp {
 dependencies {
     api(project(":domain"))
 
+    implementation(libs.androidx.collection)
     implementation(libs.androidx.core.ktx)
-    api(libs.coroutines.core)
-    api(libs.datastore.core)
-    api(libs.datastore.preferences)
-    api(libs.datastore.preferences.core)
-    api(libs.hilt.android)
-    api(libs.javax.inject)
+    api(libs.dagger)
+    implementation(libs.hilt.core)
     implementation(libs.pdfbox.android) {
         exclude(group = "org.bouncycastle", module = "bcpkix-jdk15to18")
         exclude(group = "org.bouncycastle", module = "bcprov-jdk15to18")
         exclude(group = "org.bouncycastle", module = "bcutil-jdk15to18")
     }
     implementation(libs.play.services.ads)
+    implementation(libs.room.common)
+    implementation(libs.sqlite)
     implementation(libs.user.messaging.platform)
+    api(libs.coroutines.core)
+    api(libs.datastore.core)
+    implementation(libs.datastore.preferences)
+    api(libs.datastore.preferences.core)
+    api(libs.hilt.android)
+    api(libs.javax.inject)
     api(libs.room.runtime)
 
     ksp(libs.hilt.compiler)

@@ -11,9 +11,9 @@ kotlin {
 dependencies {
     api(libs.coroutines.core)
 
+    testImplementation(libs.archunit)
     testImplementation(libs.coroutines.test)
     testImplementation(libs.junit)
-    testImplementation(libs.archunit.junit4)
 }
 
 ktlint {
