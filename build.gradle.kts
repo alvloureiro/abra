@@ -215,11 +215,19 @@ tasks.register("architectureGate") {
     )
 }
 
-tasks.register("qualityGate") {
+tasks.register("ciGate") {
     group = "verification"
-    description = "Runs architectureGate plus dependency health (NVD network in CI)."
+    description = "Runs architectureGate plus buildHealth (no NVD network). CI on develop/PR."
     dependsOn(
         "architectureGate",
-        "dependencyHealth",
+        "buildHealth",
+    )
+}
+
+tasks.register("vulnerabilityGate") {
+    group = "verification"
+    description = "Runs OWASP dependency-check NVD scan. Release tag CI only."
+    dependsOn(
+        "dependencyCheckAggregate",
     )
 }

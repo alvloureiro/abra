@@ -7,8 +7,14 @@ on:
       - 'v*'
 
 jobs:
+  vulnerability-scan:
+    name: OWASP NVD scan
+    uses: ./.github/workflows/dependency-vulnerability-scan.yml
+    secrets: inherit
+
   bundle-release:
     name: Build signed release AAB
+    needs: vulnerability-scan
     runs-on: ubuntu-latest
     timeout-minutes: 45
 

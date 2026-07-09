@@ -9,9 +9,9 @@ on:
 
 jobs:
   quality-gate:
-    name: Gradle quality gate
+    name: Gradle CI gate
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
@@ -29,27 +29,8 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Cache Dependency-Check NVD data
-        uses: actions/cache@v4
-        with:
-          path: ~/.gradle/dependency-check-data
-          key: dependency-check-nvd-${{ runner.os }}-v2-${{ hashFiles('gradle/libs.versions.toml') }}
-          restore-keys: |
-            dependency-check-nvd-${{ runner.os }}-v2-
-
-      - name: Verify NVD API key
-        env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: |
-          if [ -z "$NVD_API_KEY" ]; then
-            echo "::error::NVD_API_KEY secret is not set. Add it under Settings > Secrets and variables > Actions."
-            exit 1
-          fi
-
-      - name: Run quality gate (architecture + NVD + tests)
-        env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: ./gradlew qualityGate
+      - name: Run CI gate (architecture + buildHealth)
+        run: ./gradlew ciGate
 
   report-quality-gate-failure:
     name: Open issue on develop failure
@@ -80,7 +61,7 @@ jobs:
               repo: context.repo.repo,
               title: `Quality gate failed on develop (${new Date().toISOString().slice(0, 10)})`,
               body: [
-                'Develop push failed `./gradlew qualityGate`.',
+                'Develop push failed `./gradlew ciGate`.',
                 '',
                 `Workflow run: ${runUrl}`,
                 `Commit: ${context.sha}`,

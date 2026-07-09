@@ -8,7 +8,7 @@
 
 - [ ] `./gradlew architectureGate` passed locally
 - [ ] On topic branch (`feature/...` or `hotfix/...`), not `main` / `develop`
-- [ ] CI `qualityGate` runs on develop push (includes NVD dependency scan)
+- [ ] CI `ciGate` runs on develop push; NVD scan on release tags only
 
 ## Test plan
 
