@@ -16,3 +16,6 @@ local.properties
 
 # All project docs (local only — never commit)
 docs/
+
+# Cursor agent config (local only — never commit)
+.cursor/
