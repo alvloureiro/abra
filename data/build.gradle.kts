@@ -58,6 +58,8 @@ dependencies {
         exclude(group = "org.bouncycastle", module = "bcutil-jdk15to18")
     }
     implementation(libs.play.services.ads)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.crashlytics)
     implementation(libs.room.common)
     implementation(libs.sqlite)
     implementation(libs.user.messaging.platform)
@@ -74,6 +76,7 @@ dependencies {
     ksp(libs.room.compiler)
 
     testImplementation(libs.coroutines.test)
+    testImplementation(libs.junit)
 }
 
 ktlint {

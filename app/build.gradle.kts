@@ -7,6 +7,8 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.ktlint)
     alias(libs.plugins.detekt)
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.crashlytics)
 }
 
 fun releaseSigningProperty(name: String): String? {
@@ -145,6 +147,10 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.savedstate)
     implementation(libs.media)
     implementation(libs.room.runtime)
+
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.lifecycle.process)
 
     compileOnly(libs.errorprone.annotations)
 
