@@ -83,3 +83,19 @@ ArchUnit tests fail if `android.util.Log` is used outside `com.abra.data.logging
 |-------|-------------|---------------|
 | VERBOSE / DEBUG | Logcat | Suppressed |
 | INFO / WARN / ERROR | Logcat | Logcat (+ remote for errors via Crashlytics) |
+
+## Release checklist — readable Crashlytics stack traces (US-06)
+
+Release builds are minified (`isMinifyEnabled = true`), so Crashlytics needs the ProGuard/R8 mapping file to
+deobfuscate stack traces. This is automated end-to-end; nothing manual is required per release, but verify:
+
+1. `.github/workflows/release.yml` configures `app/google-services.json` from the `GOOGLE_SERVICES_JSON` secret
+   before any Gradle task runs. The Crashlytics Gradle plugin fails the build if this file is missing.
+2. The release job runs `./gradlew bundleRelease uploadCrashlyticsMappingFileRelease`, which builds the AAB and
+   uploads `app/build/outputs/mapping/release/mapping.txt` to Crashlytics — no service account or extra secret
+   needed; the plugin authenticates using the app identity from `google-services.json` (`google-services` plugin
+   must be applied **before** `firebase-crashlytics` in `app/build.gradle.kts`, which it already is).
+3. The workflow also uploads `mapping.txt` as a `app-release-mapping` build artifact for manual re-upload via
+   `firebase crashlytics:mapping:upload` if a hotfix ever needs it.
+4. After publishing to an internal testing track, trigger a test crash and confirm the Crashlytics console shows
+   deobfuscated class/method names for that version code (US-18 manual validation).
