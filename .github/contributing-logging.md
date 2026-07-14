@@ -35,18 +35,47 @@ Use `LogAttributes.builder()` in `:domain` — forbidden keys throw at build tim
 Inject `AppLogger` or `CrashReporter` from `:domain`. Never use `android.util.Log` or Firebase APIs outside `com.abra.data.logging`.
 
 ```kotlin
-logger.log(LogLevel.INFO, LogTag.IMPORT, "extraction_started") {
-    ebookId(ebookId)
-}
+appLogger.log(
+    LogLevel.INFO,
+    LogTag.IMPORT,
+    "extraction_started",
+    LogAttributes.builder()
+        .ebookId(ebookId)
+        .feature(LogTag.IMPORT)
+        .build(),
+)
 
-crashReporter.logBreadcrumb("import_started") {
-    ebookId(ebookId)
-}
+crashReporter.logBreadcrumb(
+    "import_started",
+    LogAttributes.builder()
+        .ebookId(ebookId)
+        .feature(LogTag.IMPORT)
+        .build(),
+)
 
-crashReporter.recordNonFatal(LoggingErrorCode.IMPORT_EXTRACTION_FAILED, error) {
-    ebookId(ebookId)
-}
+crashReporter.recordNonFatal(
+    LoggingErrorCode.IMPORT_EXTRACTION_FAILED,
+    error,
+    LogAttributes.builder()
+        .ebookId(ebookId)
+        .feature(LogTag.IMPORT)
+        .build(),
+)
 ```
+
+## Breadcrumbs vs non-fatal
+
+| Use | When |
+|-----|------|
+| `logBreadcrumb` | Significant user journey steps (import start, playback state, voice change, ad impression) |
+| `recordNonFatal` | Caught exceptions or handled failures that should appear in Crashlytics dashboards |
+| `appLogger.log` | Local Logcat diagnosis; always pair ERROR with non-fatal for production signal |
+
+Instrument in `:data` repositories/engines first; use ViewModels only for UI-boundary failures without a lower-layer hook.
+
+## Architecture enforcement
+
+ArchUnit tests fail if `android.util.Log` is used outside `com.abra.data.logging` or anywhere in `:presentation`.
 
 ## Levels
 
