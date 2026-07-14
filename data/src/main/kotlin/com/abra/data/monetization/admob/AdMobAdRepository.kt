@@ -2,6 +2,12 @@ package com.abra.data.monetization.admob
 
 import android.app.Activity
 import com.abra.data.monetization.AdSdkInitializer
+import com.abra.domain.logging.AppLogger
+import com.abra.domain.logging.CrashReporter
+import com.abra.domain.logging.LogAttributes
+import com.abra.domain.logging.LogLevel
+import com.abra.domain.logging.LogTag
+import com.abra.domain.logging.LoggingErrorCode
 import com.abra.domain.monetization.repository.AdImpressionLogger
 import com.abra.data.monetization.BannerAdViewProvider
 import com.abra.data.monetization.CurrentActivityHolder
@@ -40,6 +46,8 @@ class AdMobAdRepository
         private val adSdkInitializer: AdSdkInitializer,
         private val currentActivityHolder: CurrentActivityHolder,
         private val adImpressionLogger: AdImpressionLogger,
+        private val appLogger: AppLogger,
+        private val crashReporter: CrashReporter,
     ) : AdRepository,
         BannerAdViewProvider {
         private val bannerStates = MutableStateFlow<Map<AdPlacement, AdSlotUiState>>(emptyMap())
@@ -74,11 +82,22 @@ class AdMobAdRepository
                             override fun onAdFailedToLoad(error: LoadAdError) {
                                 newAdView.destroy()
                                 setBannerState(placement, AdSlotUiState.Empty)
+                                logAdFailure(
+                                    placement = placement,
+                                    code = LoggingErrorCode.AD_LOAD_FAILED,
+                                    message = "banner_load_failed code=${error.code}",
+                                )
                             }
                         }
                     newAdView.loadAd(buildAdRequest())
-                }.onFailure {
+                }.onFailure { error ->
                     setBannerState(placement, AdSlotUiState.Empty)
+                    logAdFailure(
+                        placement = placement,
+                        code = LoggingErrorCode.AD_LOAD_FAILED,
+                        message = "banner_load_exception",
+                        throwable = error,
+                    )
                 }
             }
         }
@@ -106,6 +125,11 @@ class AdMobAdRepository
                             override fun onAdFailedToLoad(error: LoadAdError) {
                                 interstitialAd = null
                                 interstitialLoadedPlacement = null
+                                logAdFailure(
+                                    placement = placement,
+                                    code = LoggingErrorCode.AD_LOAD_FAILED,
+                                    message = "interstitial_load_failed code=${error.code}",
+                                )
                                 if (continuation.isActive) {
                                     continuation.resume(Unit)
                                 }
@@ -134,6 +158,11 @@ class AdMobAdRepository
 
                             override fun onAdFailedToShowFullScreenContent(error: AdError) {
                                 clearInterstitial()
+                                logAdFailure(
+                                    placement = placement,
+                                    code = LoggingErrorCode.AD_SHOW_FAILED,
+                                    message = "interstitial_show_failed code=${error.code}",
+                                )
                                 if (continuation.isActive) {
                                     continuation.resume(AdShowResult.NotReady)
                                 }
@@ -192,5 +221,22 @@ class AdMobAdRepository
                     networkId = AdNetworkId.AdMob,
                 ),
             )
+        }
+
+        private fun logAdFailure(
+            placement: AdPlacement,
+            code: LoggingErrorCode,
+            message: String,
+            throwable: Throwable = IllegalStateException(message),
+        ) {
+            val attributes =
+                LogAttributes.builder()
+                    .placement(placement.name)
+                    .network(AdNetworkId.AdMob.name)
+                    .errorCode(code)
+                    .feature(LogTag.MONETIZATION)
+                    .build()
+            appLogger.log(LogLevel.ERROR, LogTag.MONETIZATION, message, attributes)
+            crashReporter.recordNonFatal(code, throwable, attributes)
         }
     }

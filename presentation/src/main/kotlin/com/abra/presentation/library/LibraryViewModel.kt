@@ -2,6 +2,12 @@ package com.abra.presentation.library
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.abra.domain.logging.AppLogger
+import com.abra.domain.logging.CrashReporter
+import com.abra.domain.logging.LogAttributes
+import com.abra.domain.logging.LogLevel
+import com.abra.domain.logging.LogTag
+import com.abra.domain.logging.LoggingErrorCode
 import com.abra.domain.monetization.model.AdPlacement
 import com.abra.domain.monetization.model.AdSlotUiState
 import com.abra.domain.monetization.model.canRequestAds
@@ -34,6 +40,8 @@ class LibraryViewModel
         private val loadBannerAd: LoadBannerAdUseCase,
         private val resolveLibraryBannerState: ResolveLibraryBannerStateUseCase,
         private val observePlaybackState: ObservePlaybackStateUseCase,
+        private val appLogger: AppLogger,
+        private val crashReporter: CrashReporter,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(LibraryUiState())
         val uiState: StateFlow<LibraryUiState> = _uiState.asStateFlow()
@@ -47,6 +55,17 @@ class LibraryViewModel
             viewModelScope.launch {
                 getEbooks()
                     .catch { error ->
+                        appLogger.log(
+                            LogLevel.ERROR,
+                            LogTag.IMPORT,
+                            "library_load_failed",
+                            LogAttributes.builder().feature(LogTag.IMPORT).build(),
+                        )
+                        crashReporter.recordNonFatal(
+                            LoggingErrorCode.IMPORT_EXTRACTION_FAILED,
+                            error,
+                            LogAttributes.builder().feature(LogTag.IMPORT).build(),
+                        )
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
@@ -99,6 +118,17 @@ class LibraryViewModel
                 _uiState.update { it.copy(isImporting = true, errorMessage = null) }
                 runCatching { importEbook(sourceUri) }
                     .onFailure { error ->
+                        appLogger.log(
+                            LogLevel.ERROR,
+                            LogTag.IMPORT,
+                            "import_viewmodel_failed",
+                            LogAttributes.builder().feature(LogTag.IMPORT).build(),
+                        )
+                        crashReporter.recordNonFatal(
+                            LoggingErrorCode.IMPORT_EXTRACTION_FAILED,
+                            error,
+                            LogAttributes.builder().feature(LogTag.IMPORT).build(),
+                        )
                         _uiState.update {
                             it.copy(errorMessage = error.message ?: "Unable to import ebook.")
                         }

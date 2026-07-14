@@ -2,6 +2,10 @@ package com.abra.data.tts
 
 import android.content.Context
 import android.speech.tts.TextToSpeech
+import com.abra.domain.logging.CrashReporter
+import com.abra.domain.logging.LogAttributes
+import com.abra.domain.logging.LogTag
+import com.abra.domain.logging.LoggingErrorCode
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -16,6 +20,7 @@ class AndroidTtsEngineProvider
     @Inject
     constructor(
         @ApplicationContext private val context: Context,
+        private val crashReporter: CrashReporter,
     ) {
     private val initMutex = Mutex()
     private var textToSpeech: TextToSpeech? = null
@@ -36,9 +41,16 @@ class AndroidTtsEngineProvider
                     if (status == TextToSpeech.SUCCESS && initializedEngine != null) {
                         continuation.resume(initializedEngine)
                     } else {
-                        continuation.resumeWithException(
-                            IllegalStateException("Android TextToSpeech is not available."),
+                        val error =
+                            IllegalStateException("Android TextToSpeech is not available.")
+                        crashReporter.recordNonFatal(
+                            LoggingErrorCode.PLAYBACK_ENGINE_UNAVAILABLE,
+                            error,
+                            LogAttributes.builder()
+                                .feature(LogTag.PLAYBACK)
+                                .build(),
                         )
+                        continuation.resumeWithException(error)
                     }
                 }
             continuation.invokeOnCancellation {

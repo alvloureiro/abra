@@ -46,4 +46,15 @@ class ArchitectureTest {
             .beAssignableTo(ViewModel::class.java)
             .check(importedClasses)
     }
+
+    @Test
+    fun presentationDoesNotUseAndroidLog() {
+        noClasses()
+            .that()
+            .resideInAPackage("com.abra.presentation..")
+            .should()
+            .dependOnClassesThat()
+            .haveFullyQualifiedName("android.util.Log")
+            .check(importedClasses)
+    }
 }
