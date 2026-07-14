@@ -2,6 +2,12 @@ package com.abra.presentation.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.abra.domain.logging.AppLogger
+import com.abra.domain.logging.CrashReporter
+import com.abra.domain.logging.LogAttributes
+import com.abra.domain.logging.LogLevel
+import com.abra.domain.logging.LogTag
+import com.abra.domain.logging.LoggingErrorCode
 import com.abra.domain.model.LanguageOption
 import com.abra.domain.model.VoiceProfile
 import com.abra.domain.monetization.usecase.ShowAdPrivacyOptionsUseCase
@@ -29,6 +35,8 @@ class SettingsViewModel
         private val updateVoiceId: UpdateVoiceIdUseCase,
         private val getAvailableVoices: GetAvailableVoicesUseCase,
         private val showAdPrivacyOptions: ShowAdPrivacyOptionsUseCase,
+        private val appLogger: AppLogger,
+        private val crashReporter: CrashReporter,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(SettingsUiState())
         val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
@@ -49,6 +57,22 @@ class SettingsViewModel
                                 )
                             }
                         }.onFailure { error ->
+                            val attributes =
+                                LogAttributes.builder()
+                                    .languageCode(settings.language.tag)
+                                    .feature(LogTag.VOICE)
+                                    .build()
+                            appLogger.log(
+                                LogLevel.ERROR,
+                                LogTag.VOICE,
+                                "voices_load_failed",
+                                attributes,
+                            )
+                            crashReporter.recordNonFatal(
+                                LoggingErrorCode.VOICES_LOAD_FAILED,
+                                error,
+                                attributes,
+                            )
                             _uiState.update {
                                 it.copy(
                                     availableVoices = emptyList(),
@@ -68,6 +92,13 @@ class SettingsViewModel
         }
 
         fun selectVoiceProfile(profile: VoiceProfile) {
+            crashReporter.logBreadcrumb(
+                "voice_profile_changed",
+                LogAttributes.builder()
+                    .voiceProfile(profile.name)
+                    .feature(LogTag.VOICE)
+                    .build(),
+            )
             viewModelScope.launch {
                 updateVoiceProfile(profile)
             }

@@ -3,6 +3,9 @@ package com.abra.playback
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
+import com.abra.domain.logging.CrashReporter
+import com.abra.domain.logging.LogAttributes
+import com.abra.domain.logging.LogTag
 import com.abra.domain.model.AudioPlaybackState
 import com.abra.domain.model.PlaybackStatus
 import com.abra.domain.repository.AudioPlaybackEngine
@@ -22,6 +25,7 @@ class PlaybackForegroundCoordinator
     constructor(
         @ApplicationContext private val context: Context,
         private val engine: AudioPlaybackEngine,
+        private val crashReporter: CrashReporter,
     ) {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -39,6 +43,10 @@ class PlaybackForegroundCoordinator
         }
 
         private fun startPlaybackService() {
+            crashReporter.logBreadcrumb(
+                "playback_service_started",
+                LogAttributes.builder().feature(LogTag.PLAYBACK).build(),
+            )
             val intent = Intent(context, ListeningPlaybackService::class.java)
             ContextCompat.startForegroundService(context, intent)
         }

@@ -3,6 +3,12 @@ package com.abra.data.tts
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import com.abra.domain.logging.AppLogger
+import com.abra.domain.logging.CrashReporter
+import com.abra.domain.logging.LogAttributes
+import com.abra.domain.logging.LogLevel
+import com.abra.domain.logging.LogTag
+import com.abra.domain.logging.LoggingErrorCode
 import com.abra.domain.model.AudioPlaybackState
 import com.abra.domain.model.ListeningSegment
 import com.abra.domain.model.PlaybackRequest
@@ -22,6 +28,8 @@ class AndroidTextToSpeechPlaybackEngine
     @Inject
     constructor(
         private val ttsEngineProvider: AndroidTtsEngineProvider,
+        private val appLogger: AppLogger,
+        private val crashReporter: CrashReporter,
     ) : AudioPlaybackEngine {
     private val listenerMutex = Mutex()
     private var textToSpeech: TextToSpeech? = null
@@ -46,23 +54,26 @@ class AndroidTextToSpeechPlaybackEngine
             )
 
         if (request.segments.isEmpty()) {
-            _playbackState.value =
+            val errorState =
                 AudioPlaybackState(
                     ebookId = request.ebookId,
                     status = PlaybackStatus.ERROR,
                     message = "This ebook has no extracted text to play.",
                 )
+            publishState(errorState, "playback_no_segments")
             return
         }
 
         applySettings(tts, request.settings)
-        _playbackState.value =
+        publishState(
             AudioPlaybackState(
                 ebookId = request.ebookId,
                 status = PlaybackStatus.LOADING,
                 segmentIndex = currentSegmentIndex,
                 totalSegments = currentSegments.size,
-            )
+            ),
+            "playback_loading",
+        )
         speakCurrent(tts)
     }
 
@@ -70,7 +81,7 @@ class AndroidTextToSpeechPlaybackEngine
         if (_playbackState.value.status != PlaybackStatus.PLAYING) return
         currentUtteranceId = null
         textToSpeech?.stop()
-        _playbackState.value = _playbackState.value.copy(status = PlaybackStatus.PAUSED)
+        publishState(_playbackState.value.copy(status = PlaybackStatus.PAUSED), "playback_paused")
     }
 
     override fun resume() {
@@ -83,7 +94,7 @@ class AndroidTextToSpeechPlaybackEngine
     override fun stop() {
         currentUtteranceId = null
         textToSpeech?.stop()
-        _playbackState.value = _playbackState.value.copy(status = PlaybackStatus.STOPPED)
+        publishState(_playbackState.value.copy(status = PlaybackStatus.STOPPED), "playback_stopped")
     }
 
     override fun skipTo(segmentIndex: Int) {
@@ -134,25 +145,29 @@ class AndroidTextToSpeechPlaybackEngine
         val ebookId = currentEbookId ?: return
         val segment = currentSegments.getOrNull(currentSegmentIndex)
         if (segment == null) {
-            _playbackState.value =
+            publishState(
                 AudioPlaybackState(
                     ebookId = ebookId,
                     status = PlaybackStatus.COMPLETED,
                     segmentIndex = currentSegments.lastIndex.coerceAtLeast(0),
                     totalSegments = currentSegments.size,
-                )
+                ),
+                "playback_completed",
+            )
             return
         }
 
         val utteranceId = "$ebookId-$currentSegmentIndex-${System.nanoTime()}"
         currentUtteranceId = utteranceId
-        _playbackState.value =
+        publishState(
             AudioPlaybackState(
                 ebookId = ebookId,
                 status = PlaybackStatus.PLAYING,
                 segmentIndex = currentSegmentIndex,
                 totalSegments = currentSegments.size,
-            )
+            ),
+            "playback_playing",
+        )
         tts.speak(
             segment.text,
             TextToSpeech.QUEUE_FLUSH,
@@ -176,24 +191,58 @@ class AndroidTextToSpeechPlaybackEngine
 
             @Deprecated("Deprecated in Android framework")
             override fun onError(utteranceId: String?) {
-                _playbackState.value =
-                    _playbackState.value.copy(
-                        status = PlaybackStatus.ERROR,
-                        message = "TextToSpeech playback failed.",
-                    )
+                reportPlaybackError("TextToSpeech playback failed.")
             }
 
             override fun onError(
                 utteranceId: String?,
                 errorCode: Int,
             ) {
-                _playbackState.value =
-                    _playbackState.value.copy(
-                        status = PlaybackStatus.ERROR,
-                        message = "TextToSpeech playback failed with code $errorCode.",
-                    )
+                reportPlaybackError("TextToSpeech playback failed with code $errorCode.")
             }
         }
+
+    private fun publishState(
+        state: AudioPlaybackState,
+        breadcrumbEvent: String,
+    ) {
+        _playbackState.value = state
+        val attributes = playbackAttributes(state)
+        appLogger.log(
+            LogLevel.INFO,
+            LogTag.PLAYBACK,
+            breadcrumbEvent,
+            attributes,
+        )
+        crashReporter.logBreadcrumb(breadcrumbEvent, attributes)
+    }
+
+    private fun reportPlaybackError(message: String) {
+        val state =
+            _playbackState.value.copy(
+                status = PlaybackStatus.ERROR,
+                message = message,
+            )
+        _playbackState.value = state
+        val attributes = playbackAttributes(state)
+        appLogger.log(LogLevel.ERROR, LogTag.PLAYBACK, "playback_error", attributes)
+        crashReporter.recordNonFatal(
+            LoggingErrorCode.PLAYBACK_TTS_ERROR,
+            IllegalStateException(message),
+            attributes,
+        )
+    }
+
+    private fun playbackAttributes(state: AudioPlaybackState): LogAttributes {
+        val builder =
+            LogAttributes.builder()
+                .feature(LogTag.PLAYBACK)
+        state.ebookId?.let { builder.ebookId(it) }
+        if (state.totalSegments > 0) {
+            builder.segmentIndex(state.segmentIndex)
+        }
+        return builder.build()
+    }
 
     private companion object {
         const val SYSTEM_VOICE_ID = "system"

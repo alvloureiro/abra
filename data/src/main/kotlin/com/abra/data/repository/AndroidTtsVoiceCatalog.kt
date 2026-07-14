@@ -1,6 +1,10 @@
 package com.abra.data.repository
 
 import com.abra.data.tts.AndroidTtsEngineProvider
+import com.abra.domain.logging.AppLogger
+import com.abra.domain.logging.LogAttributes
+import com.abra.domain.logging.LogLevel
+import com.abra.domain.logging.LogTag
 import com.abra.domain.model.LanguageOption
 import com.abra.domain.model.VoiceOption
 import com.abra.domain.model.VoiceProfile
@@ -12,6 +16,7 @@ class AndroidTtsVoiceCatalog
     @Inject
     constructor(
         private val ttsEngineProvider: AndroidTtsEngineProvider,
+        private val appLogger: AppLogger,
     ) : VoiceCatalog {
     override suspend fun availableVoices(language: LanguageOption): List<VoiceOption> {
         val tts = ttsEngineProvider.getEngine()
@@ -32,17 +37,29 @@ class AndroidTtsVoiceCatalog
                     )
                 }.sortedWith(compareBy<VoiceOption> { it.requiresNetwork }.thenBy { it.name })
 
-        return voices.ifEmpty {
-            listOf(
-                VoiceOption(
-                    id = SYSTEM_VOICE_ID,
-                    name = "System default",
-                    language = language,
-                    profile = VoiceProfile.SYSTEM,
-                    requiresNetwork = false,
-                ),
-            )
-        }
+        val result =
+            voices.ifEmpty {
+                listOf(
+                    VoiceOption(
+                        id = SYSTEM_VOICE_ID,
+                        name = "System default",
+                        language = language,
+                        profile = VoiceProfile.SYSTEM,
+                        requiresNetwork = false,
+                    ),
+                )
+            }
+        appLogger.log(
+            LogLevel.DEBUG,
+            LogTag.VOICE,
+            "voices_loaded",
+            LogAttributes.builder()
+                .languageCode(language.tag)
+                .voiceCount(result.size)
+                .feature(LogTag.VOICE)
+                .build(),
+        )
+        return result
     }
 
     private fun String.inferProfile(): VoiceProfile {
