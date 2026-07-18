@@ -33,8 +33,8 @@ android {
         applicationId = "com.abra"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         val testAppId = "ca-app-pub-3940256099942544~3347511713"
