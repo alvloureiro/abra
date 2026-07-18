@@ -57,6 +57,9 @@ fun SettingsRoute(
             onVoiceSelected = viewModel::selectVoice,
             onManageAdConsent = viewModel::manageAdConsent,
             onOpenLicenses = { showLicenses = true },
+            onVersionLabelTapped = viewModel::onVersionLabelTapped,
+            onForceTestNonFatal = viewModel::forceTestNonFatal,
+            onForceTestCrash = viewModel::forceTestCrash,
             modifier = modifier,
         )
     }
@@ -70,6 +73,9 @@ private fun SettingsScreen(
     onVoiceSelected: (String?) -> Unit,
     onManageAdConsent: () -> Unit,
     onOpenLicenses: () -> Unit,
+    onVersionLabelTapped: () -> Unit,
+    onForceTestNonFatal: () -> Unit,
+    onForceTestCrash: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -115,6 +121,11 @@ private fun SettingsScreen(
 
         AboutSection(
             versionName = versionName,
+            crashlyticsValidationUnlocked = state.crashlyticsValidationUnlocked,
+            validationMessage = state.validationMessage,
+            onVersionLabelTapped = onVersionLabelTapped,
+            onForceTestNonFatal = onForceTestNonFatal,
+            onForceTestCrash = onForceTestCrash,
             onSourceRepositoryClick = {
                 context.startActivity(
                     Intent(Intent.ACTION_VIEW, SOURCE_REPOSITORY_URL.toUri()),
@@ -219,6 +230,11 @@ private fun AdsAndPrivacySection(
 @Composable
 private fun AboutSection(
     versionName: String,
+    crashlyticsValidationUnlocked: Boolean,
+    validationMessage: String?,
+    onVersionLabelTapped: () -> Unit,
+    onForceTestNonFatal: () -> Unit,
+    onForceTestCrash: () -> Unit,
     onSourceRepositoryClick: () -> Unit,
     onOpenLicensesClick: () -> Unit,
 ) {
@@ -229,7 +245,24 @@ private fun AboutSection(
                     text = "Version $versionName",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.clickable(onClick = onVersionLabelTapped),
                 )
+            }
+            if (crashlyticsValidationUnlocked) {
+                Text(
+                    text = "Crashlytics validation",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                AboutLink(text = "Send test non-fatal", onClick = onForceTestNonFatal)
+                AboutLink(text = "Force test crash", onClick = onForceTestCrash)
+                if (validationMessage != null) {
+                    Text(
+                        text = validationMessage,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             AboutLink(text = "Open source licenses", onClick = onOpenLicensesClick)
             AboutLink(text = "Source code", onClick = onSourceRepositoryClick)

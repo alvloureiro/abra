@@ -9,4 +9,6 @@ enum class LoggingErrorCode {
     VOICES_LOAD_FAILED,
     AD_SHOW_FAILED,
     AD_LOAD_FAILED,
+    /** Intentional non-fatal for Crashlytics validation (US-18). */
+    VALIDATION_TEST,
 }

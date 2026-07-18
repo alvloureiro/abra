@@ -40,6 +40,7 @@ class SettingsViewModel
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(SettingsUiState())
         val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
+        private var versionTapCount = 0
 
         init {
             viewModelScope.launch {
@@ -114,5 +115,54 @@ class SettingsViewModel
             viewModelScope.launch {
                 showAdPrivacyOptions()
             }
+        }
+
+        fun onVersionLabelTapped() {
+            versionTapCount += 1
+            if (versionTapCount < VERSION_TAPS_TO_UNLOCK) return
+            versionTapCount = 0
+            _uiState.update {
+                it.copy(
+                    crashlyticsValidationUnlocked = true,
+                    validationMessage = null,
+                )
+            }
+            crashReporter.logBreadcrumb(
+                "crashlytics_validation_unlocked",
+                LogAttributes.builder().feature(LogTag.APP).build(),
+            )
+        }
+
+        fun forceTestNonFatal() {
+            val attributes =
+                LogAttributes.builder()
+                    .feature(LogTag.APP)
+                    .errorCode(LoggingErrorCode.VALIDATION_TEST)
+                    .build()
+            crashReporter.logBreadcrumb("validation_test_non_fatal", attributes)
+            crashReporter.recordNonFatal(
+                LoggingErrorCode.VALIDATION_TEST,
+                Exception("US-18 Crashlytics validation non-fatal"),
+                attributes,
+            )
+            _uiState.update {
+                it.copy(validationMessage = "Test non-fatal sent. Check Crashlytics.")
+            }
+        }
+
+        /**
+         * Throws on the main thread so Crashlytics captures an uncaught fatal for US-18.
+         * Call only from the unlocked validation UI.
+         */
+        fun forceTestCrash(): Nothing {
+            crashReporter.logBreadcrumb(
+                "validation_test_crash",
+                LogAttributes.builder().feature(LogTag.APP).build(),
+            )
+            throw RuntimeException("US-18 Crashlytics validation crash")
+        }
+
+        private companion object {
+            const val VERSION_TAPS_TO_UNLOCK = 7
         }
     }

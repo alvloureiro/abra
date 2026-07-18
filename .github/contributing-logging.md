@@ -99,3 +99,31 @@ deobfuscate stack traces. This is automated end-to-end; nothing manual is requir
    `firebase crashlytics:mapping:upload` if a hotfix ever needs it.
 4. After publishing to an internal testing track, trigger a test crash and confirm the Crashlytics console shows
    deobfuscated class/method names for that version code (US-18 manual validation).
+
+## Internal-track Crashlytics validation checklist (US-18)
+
+Use this go/no-go checklist on every release candidate before widening distribution.
+
+### How to trigger test signals (release / internal builds)
+
+1. Open **Settings → About**.
+2. Tap the **Version** label **7 times** to unlock the hidden Crashlytics validation actions.
+3. Optionally exercise a short real flow first (library open, import, or playback) so breadcrumbs accumulate.
+4. Tap **Send test non-fatal**, then confirm a non-fatal with `error_code=VALIDATION_TEST` appears in Crashlytics.
+5. Tap **Force test crash**, relaunch, and confirm a fatal with breadcrumb `validation_test_crash` and a readable (deobfuscated) stack.
+
+### Signal quality checks
+
+- [ ] Fatal and non-fatal events appear for the **exact version code** under test
+- [ ] Stack traces show real class/method names (mapping upload succeeded)
+- [ ] Breadcrumbs are present and ordered for the session
+- [ ] Custom keys use only allowed fields (`ebook_id`, `segment_index`, `app_version`, `feature`, `error_code`, …)
+- [ ] No book titles, URIs, file paths, or free-text user content in keys or breadcrumb payloads
+- [ ] After ~48h on the internal track: noise is acceptable (no verbose flood); no unexpected PII
+
+### Go / no-go
+
+| Decision | When |
+|----------|------|
+| **Go** | All signal checks pass for the candidate version |
+| **No-go** | Missing events, obfuscated stacks, PII, or unacceptable noise — fix and re-validate on a new internal build |

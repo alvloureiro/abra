@@ -8,4 +8,7 @@ data class SettingsUiState(
     val availableVoices: List<VoiceOption> = emptyList(),
     val isLoadingVoices: Boolean = true,
     val errorMessage: String? = null,
+    /** Unlocked by tapping the version label 7 times (Crashlytics validation). */
+    val crashlyticsValidationUnlocked: Boolean = false,
+    val validationMessage: String? = null,
 )
