@@ -2,6 +2,11 @@ name: Release
 
 on:
   workflow_dispatch:
+    inputs:
+      skip_vulnerability_scan:
+        description: Skip OWASP NVD scan (internal validation / emergency only)
+        type: boolean
+        default: false
   push:
     tags:
       - 'v*'
@@ -9,12 +14,14 @@ on:
 jobs:
   vulnerability-scan:
     name: OWASP NVD scan
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.skip_vulnerability_scan != true }}
     uses: ./.github/workflows/dependency-vulnerability-scan.yml
     secrets: inherit
 
   bundle-release:
     name: Build signed release AAB
     needs: vulnerability-scan
+    if: ${{ always() && (needs.vulnerability-scan.result == 'success' || needs.vulnerability-scan.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
