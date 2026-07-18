@@ -159,10 +159,13 @@ class SettingsViewModel
                 "validation_test_crash",
                 LogAttributes.builder().feature(LogTag.APP).build(),
             )
-            throw RuntimeException("US-18 Crashlytics validation crash")
+            throw CrashlyticsValidationCrash()
         }
 
         private companion object {
             const val VERSION_TAPS_TO_UNLOCK = 7
         }
+
+        private class CrashlyticsValidationCrash :
+            Exception("US-18 Crashlytics validation crash")
     }
