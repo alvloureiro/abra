@@ -33,6 +33,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.abra.domain.model.AppLocale
+import com.abra.domain.model.AppLocalePreference
 import com.abra.domain.model.LanguageOption
 import com.abra.domain.model.VoiceOption
 import com.abra.domain.model.VoiceProfile
@@ -54,6 +56,7 @@ fun SettingsRoute(
     } else {
         SettingsScreen(
             state = state,
+            onAppLocalePreferenceSelected = viewModel::selectAppLocalePreference,
             onLanguageSelected = viewModel::selectLanguage,
             onVoiceProfileSelected = viewModel::selectVoiceProfile,
             onVoiceSelected = viewModel::selectVoice,
@@ -70,6 +73,7 @@ fun SettingsRoute(
 @Composable
 private fun SettingsScreen(
     state: SettingsUiState,
+    onAppLocalePreferenceSelected: (AppLocalePreference) -> Unit,
     onLanguageSelected: (LanguageOption) -> Unit,
     onVoiceProfileSelected: (VoiceProfile) -> Unit,
     onVoiceSelected: (String?) -> Unit,
@@ -105,6 +109,11 @@ private fun SettingsScreen(
                 .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
+        AppLanguageSection(
+            preference = state.appLocalePreference,
+            onPreferenceSelected = onAppLocalePreferenceSelected,
+        )
+
         VoiceSettingsContent(
             state = state,
             onLanguageSelected = onLanguageSelected,
@@ -135,6 +144,37 @@ private fun SettingsScreen(
             },
             onOpenLicensesClick = onOpenLicenses,
         )
+    }
+}
+
+@Composable
+private fun AppLanguageSection(
+    preference: AppLocalePreference,
+    onPreferenceSelected: (AppLocalePreference) -> Unit,
+) {
+    Text(
+        text = stringResource(R.string.settings_app_language_title),
+        style = MaterialTheme.typography.headlineMedium,
+        fontWeight = FontWeight.Bold,
+    )
+    Text(
+        text = stringResource(R.string.settings_app_language_hint),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    HorizontalOptions {
+        FilterChip(
+            selected = preference is AppLocalePreference.FollowSystem,
+            onClick = { onPreferenceSelected(AppLocalePreference.FollowSystem) },
+            label = { Text(stringResource(R.string.settings_app_language_follow_system)) },
+        )
+        AppLocale.entries.forEach { locale ->
+            FilterChip(
+                selected = preference == AppLocalePreference.Explicit(locale),
+                onClick = { onPreferenceSelected(AppLocalePreference.Explicit(locale)) },
+                label = { Text(locale.uiLabel()) },
+            )
+        }
     }
 }
 

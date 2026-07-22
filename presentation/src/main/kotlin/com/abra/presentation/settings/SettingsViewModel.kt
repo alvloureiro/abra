@@ -9,11 +9,14 @@ import com.abra.domain.logging.LogAttributes
 import com.abra.domain.logging.LogLevel
 import com.abra.domain.logging.LogTag
 import com.abra.domain.logging.LoggingErrorCode
+import com.abra.domain.model.AppLocalePreference
 import com.abra.domain.model.LanguageOption
 import com.abra.domain.model.VoiceProfile
 import com.abra.domain.monetization.usecase.ShowAdPrivacyOptionsUseCase
 import com.abra.domain.usecase.GetAvailableVoicesUseCase
+import com.abra.domain.usecase.ObserveAppLocalePreferenceUseCase
 import com.abra.domain.usecase.ObserveVoiceSettingsUseCase
+import com.abra.domain.usecase.SetAppLocalePreferenceUseCase
 import com.abra.domain.usecase.UpdateVoiceIdUseCase
 import com.abra.domain.usecase.UpdateVoiceLanguageUseCase
 import com.abra.domain.usecase.UpdateVoiceProfileUseCase
@@ -38,6 +41,8 @@ class SettingsViewModel
         private val updateVoiceProfile: UpdateVoiceProfileUseCase,
         private val updateVoiceId: UpdateVoiceIdUseCase,
         private val getAvailableVoices: GetAvailableVoicesUseCase,
+        private val observeAppLocalePreference: ObserveAppLocalePreferenceUseCase,
+        private val setAppLocalePreference: SetAppLocalePreferenceUseCase,
         private val showAdPrivacyOptions: ShowAdPrivacyOptionsUseCase,
         private val appLogger: AppLogger,
         private val crashReporter: CrashReporter,
@@ -47,6 +52,11 @@ class SettingsViewModel
         private var versionTapCount = 0
 
         init {
+            viewModelScope.launch {
+                observeAppLocalePreference().collectLatest { preference ->
+                    _uiState.update { it.copy(appLocalePreference = preference) }
+                }
+            }
             viewModelScope.launch {
                 observeVoiceSettings().collectLatest { settings ->
                     _uiState.update {
@@ -89,6 +99,16 @@ class SettingsViewModel
                             }
                         }
                 }
+            }
+        }
+
+        /**
+         * Persists UI locale preference. [com.abra.locale.AppLocaleCoordinator] applies
+         * AppCompat locales (activity recreate expected; no mixed-language frame).
+         */
+        fun selectAppLocalePreference(preference: AppLocalePreference) {
+            viewModelScope.launch {
+                setAppLocalePreference(preference)
             }
         }
 

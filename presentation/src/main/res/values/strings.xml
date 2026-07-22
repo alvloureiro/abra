@@ -64,9 +64,20 @@
     <string name="mini_player_listening">Listening</string>
     <string name="mini_player_segment">Segment %1$d of %2$d</string>
 
+    <!-- Settings — app UI language (independent from TTS voice language) -->
+    <string name="settings_app_language_title">App language</string>
+    <string name="settings_app_language_hint">Menus and labels. The app refreshes when you change this. Listening voice language is set under Voice Settings.</string>
+    <string name="settings_app_language_follow_system">Follow system</string>
+    <string name="settings_app_locale_en_us">English (US)</string>
+    <string name="settings_app_locale_en_gb">English (UK)</string>
+    <string name="settings_app_locale_es_es">Spanish (Spain)</string>
+    <string name="settings_app_locale_es_419">Spanish (Latin America)</string>
+    <string name="settings_app_locale_pt_br">Portuguese (Brazil)</string>
+    <string name="settings_app_locale_pt_pt">Portuguese (Portugal)</string>
+
     <!-- Settings — voice (TTS language, not app UI locale) -->
     <string name="settings_voice_title">Voice Settings</string>
-    <string name="settings_section_language">Language</string>
+    <string name="settings_section_language">Speech language</string>
     <string name="settings_section_voice_profile">Voice profile</string>
     <string name="settings_section_available_voices">Available voices</string>
     <string name="settings_voice_language_english">English</string>

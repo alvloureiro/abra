@@ -14,7 +14,10 @@ import kotlinx.coroutines.launch
 
 /**
  * Applies persisted UI locale preference via AppCompat per-app languages.
- * Follow-system uses an empty locale list; explicit uses the product BCP-47 tag.
+ *
+ * **QA / apply behavior:** Follow-system uses an empty locale list; explicit uses the
+ * product BCP-47 tag. Changing preference calls [AppCompatDelegate.setApplicationLocales],
+ * which recreates the activity — expect a brief refresh and no mixed-language frame.
  */
 @Singleton
 class AppLocaleCoordinator
