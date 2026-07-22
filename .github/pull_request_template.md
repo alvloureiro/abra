@@ -14,6 +14,11 @@
 
 <!-- How you verified the change -->
 
+## i18n (when UI copy or locales change)
+
+- [ ] `StringResourceParityTest` / `HardcodedUiStringTest` still pass
+- [ ] Follow [.github/contributing-i18n.md](contributing-i18n.md) translation review + QA matrix before wide release
+
 ## Pipeline artifacts (local only — not in git)
 
 - BA: `docs/ba/<slug>-analysis.md`
