@@ -1,5 +1,6 @@
 package com.abra.di
 
+import com.abra.domain.repository.AppLocaleRepository
 import com.abra.domain.repository.AudioPlaybackEngine
 import com.abra.domain.repository.EbookContentRepository
 import com.abra.domain.repository.EbookRepository
@@ -12,6 +13,7 @@ import com.abra.domain.usecase.GetEbookTextUseCase
 import com.abra.domain.usecase.GetEbookUseCase
 import com.abra.domain.usecase.GetEbooksUseCase
 import com.abra.domain.usecase.ImportEbookUseCase
+import com.abra.domain.usecase.ObserveAppLocalePreferenceUseCase
 import com.abra.domain.usecase.ObserveListeningProgressUseCase
 import com.abra.domain.usecase.ObservePlaybackStateUseCase
 import com.abra.domain.usecase.ObserveVoiceSettingsUseCase
@@ -22,8 +24,10 @@ import com.abra.domain.usecase.ReaderPlaybackUseCases
 import com.abra.domain.usecase.ReaderProgressUseCases
 import com.abra.domain.usecase.ReaderQueryUseCases
 import com.abra.domain.usecase.RefreshEbookTextUseCase
+import com.abra.domain.usecase.ResolveEffectiveAppLocaleUseCase
 import com.abra.domain.usecase.ResumeListeningUseCase
 import com.abra.domain.usecase.SaveListeningProgressUseCase
+import com.abra.domain.usecase.SetAppLocalePreferenceUseCase
 import com.abra.domain.usecase.SkipListeningUseCase
 import com.abra.domain.usecase.StartListeningUseCase
 import com.abra.domain.usecase.StopListeningUseCase
@@ -118,6 +122,21 @@ object VoiceSettingsUseCaseModule {
     @Provides
     fun provideGetAvailableVoicesUseCase(voiceCatalog: VoiceCatalog) =
         GetAvailableVoicesUseCase(voiceCatalog)
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+object AppLocaleUseCaseModule {
+    @Provides
+    fun provideObserveAppLocalePreferenceUseCase(repository: AppLocaleRepository) =
+        ObserveAppLocalePreferenceUseCase(repository)
+
+    @Provides
+    fun provideSetAppLocalePreferenceUseCase(repository: AppLocaleRepository) =
+        SetAppLocalePreferenceUseCase(repository)
+
+    @Provides
+    fun provideResolveEffectiveAppLocaleUseCase() = ResolveEffectiveAppLocaleUseCase()
 }
 
 @Module

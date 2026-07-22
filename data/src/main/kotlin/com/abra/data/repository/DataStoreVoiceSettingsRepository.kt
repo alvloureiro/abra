@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.abra.data.locale.VoiceSettingsDataStore
 import com.abra.domain.model.LanguageOption
 import com.abra.domain.model.VoiceProfile
 import com.abra.domain.model.VoiceSettings
@@ -15,7 +16,7 @@ import kotlinx.coroutines.flow.map
 class DataStoreVoiceSettingsRepository
     @Inject
     constructor(
-        private val dataStore: DataStore<Preferences>,
+        @VoiceSettingsDataStore private val dataStore: DataStore<Preferences>,
     ) : VoiceSettingsRepository {
     override fun observeSettings(): Flow<VoiceSettings> =
         dataStore.data.map { preferences ->

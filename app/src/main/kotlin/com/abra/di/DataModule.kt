@@ -6,6 +6,8 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
+import com.abra.data.locale.AppLocaleDataStore
+import com.abra.data.locale.VoiceSettingsDataStore
 import com.abra.data.local.AbraDatabase
 import com.abra.data.local.dao.EbookDao
 import com.abra.data.local.dao.ListeningProgressDao
@@ -45,10 +47,21 @@ object DataModule {
 
     @Provides
     @Singleton
+    @VoiceSettingsDataStore
     fun provideVoiceSettingsDataStore(
         @ApplicationContext context: Context,
     ): DataStore<Preferences> =
         PreferenceDataStoreFactory.create {
             context.preferencesDataStoreFile("voice_settings")
+        }
+
+    @Provides
+    @Singleton
+    @AppLocaleDataStore
+    fun provideAppLocaleDataStore(
+        @ApplicationContext context: Context,
+    ): DataStore<Preferences> =
+        PreferenceDataStoreFactory.create {
+            context.preferencesDataStoreFile("app_locale")
         }
 }

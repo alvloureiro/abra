@@ -2,11 +2,13 @@ package com.abra.di
 
 import com.abra.data.pdf.PdfBoxPdfTextExtractor
 import com.abra.data.repository.AndroidTtsVoiceCatalog
+import com.abra.data.repository.DataStoreAppLocaleRepository
 import com.abra.data.repository.DataStoreVoiceSettingsRepository
 import com.abra.data.repository.DefaultEbookContentRepository
 import com.abra.data.repository.DefaultEbookRepository
 import com.abra.data.repository.DefaultListeningProgressRepository
 import com.abra.data.tts.AndroidTextToSpeechPlaybackEngine
+import com.abra.domain.repository.AppLocaleRepository
 import com.abra.domain.repository.AudioPlaybackEngine
 import com.abra.domain.repository.EbookContentRepository
 import com.abra.domain.repository.EbookRepository
@@ -44,6 +46,12 @@ abstract class RepositoryBindModule {
     abstract fun bindVoiceSettingsRepository(
         impl: DataStoreVoiceSettingsRepository,
     ): VoiceSettingsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAppLocaleRepository(
+        impl: DataStoreAppLocaleRepository,
+    ): AppLocaleRepository
 
     @Binds
     @Singleton
