@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App / navigation — Brazilian Portuguese -->
+    <string name="app_display_name">Abra</string>
+    <string name="app_tagline">Audiolivros PDF</string>
+    <string name="nav_library">Biblioteca</string>
+    <string name="nav_library_icon">Livros</string>
+    <string name="nav_listen">Ouvir</string>
+    <string name="nav_listen_icon">Reproduzir</string>
+    <string name="nav_settings">Configurações</string>
+    <string name="nav_settings_icon">Voz</string>
+
+    <!-- Library -->
+    <string name="library_import_pdf_cd">Importar ebook PDF</string>
+    <string name="library_add_pdf">Adicionar PDF</string>
+    <string name="library_importing">Importando</string>
+    <string name="library_empty_title">Nenhum ebook ainda</string>
+    <string name="library_empty_body">Adicione um PDF de texto para começar a ouvir.</string>
+    <string name="library_choose_pdf">Escolher PDF</string>
+    <string name="library_listen">Ouvir</string>
+    <string name="library_listen_to_cd">Ouvir %1$s</string>
+    <string name="library_status_extracting">Extraindo texto</string>
+    <string name="library_status_completed">Concluído</string>
+    <string name="library_status_progress_segment">Progresso salvo no segmento %1$d</string>
+    <string name="library_status_ready">Pronto para ouvir</string>
+    <string name="library_status_unsupported">PDF não compatível</string>
+    <string name="library_status_failed">Falha na importação</string>
+    <string name="library_error_load">Não foi possível carregar a biblioteca.</string>
+    <string name="library_error_import">Não foi possível importar o ebook.</string>
+
+    <!-- Reader / Listen -->
+    <string name="reader_title">Ouvir</string>
+    <string name="reader_ebook_not_found">Ebook não encontrado.</string>
+    <string name="reader_segment_count">%1$d segmentos de escuta</string>
+    <string name="reader_progress_cd">Progresso da escuta</string>
+    <string name="reader_empty_title">Escolha um ebook na Biblioteca.</string>
+    <string name="reader_empty_body">Sua sessão de escuta aparecerá aqui.</string>
+    <string name="reader_no_extracted_text">Nenhum texto extraído disponível.</string>
+    <string name="reader_error_no_text">Este ebook não tem texto extraído para reproduzir.</string>
+    <string name="reader_playback_error">Erro de reprodução</string>
+    <string name="reader_completed">Concluído</string>
+    <string name="reader_playing_segment">Reproduzindo segmento %1$d de %2$d</string>
+    <string name="reader_paused_segment">Pausado no segmento %1$d de %2$d</string>
+    <string name="reader_loading_segment">Carregando segmento %1$d de %2$d</string>
+    <string name="reader_ready_segment">Pronto no segmento %1$d de %2$d</string>
+    <string name="playback_back">Voltar</string>
+    <string name="playback_pause">Pausar</string>
+    <string name="playback_resume">Retomar</string>
+    <string name="playback_loading">Carregando…</string>
+    <string name="playback_play">Reproduzir</string>
+    <string name="playback_stop">Parar</string>
+    <string name="playback_next">Próximo</string>
+    <string name="playback_skip_backward_cd">Pular para trás</string>
+    <string name="playback_pause_cd">Pausar reprodução</string>
+    <string name="playback_resume_cd">Retomar reprodução</string>
+    <string name="playback_loading_cd">Carregando reprodução</string>
+    <string name="playback_start_cd">Iniciar reprodução</string>
+    <string name="playback_stop_cd">Parar reprodução</string>
+    <string name="playback_skip_forward_cd">Pular para frente</string>
+
+    <!-- Mini player -->
+    <string name="mini_player_open_cd">Abrir player completo</string>
+    <string name="mini_player_progress_cd">Progresso do mini player</string>
+    <string name="mini_player_listening">Ouvindo</string>
+    <string name="mini_player_segment">Segmento %1$d de %2$d</string>
+
+    <!-- Settings — app UI language -->
+    <string name="settings_app_language_title">Idioma do app</string>
+    <string name="settings_app_language_hint">Menus e rótulos. O app é atualizado ao alterar. O idioma da voz de escuta é definido em Configurações de voz.</string>
+    <string name="settings_app_language_follow_system">Seguir o sistema</string>
+    <string name="settings_app_locale_en_us">Inglês (EUA)</string>
+    <string name="settings_app_locale_en_gb">Inglês (Reino Unido)</string>
+    <string name="settings_app_locale_es_es">Espanhol (Espanha)</string>
+    <string name="settings_app_locale_es_419">Espanhol (América Latina)</string>
+    <string name="settings_app_locale_pt_br">Português (Brasil)</string>
+    <string name="settings_app_locale_pt_pt">Português (Portugal)</string>
+
+    <!-- Settings — voice -->
+    <string name="settings_voice_title">Configurações de voz</string>
+    <string name="settings_section_language">Idioma da fala</string>
+    <string name="settings_section_voice_profile">Perfil de voz</string>
+    <string name="settings_section_available_voices">Vozes disponíveis</string>
+    <string name="settings_voice_language_english">Inglês</string>
+    <string name="settings_voice_language_portuguese_br">Português (Brasil)</string>
+    <string name="settings_voice_profile_system">Sistema</string>
+    <string name="settings_voice_profile_female">Feminina</string>
+    <string name="settings_voice_profile_male">Masculina</string>
+    <string name="settings_voice_profile_neutral">Neutra</string>
+    <string name="settings_voice_connection_network">Rede</string>
+    <string name="settings_voice_connection_local">Local/sistema</string>
+    <string name="settings_voice_subtitle">%1$s - %2$s</string>
+    <string name="settings_error_load_voices">Não foi possível carregar as vozes.</string>
+
+    <!-- Settings — ads & privacy -->
+    <string name="settings_section_ads_privacy">Anúncios e privacidade</string>
+    <string name="settings_ads_body">O Abra é gratuito e sustentado por anúncios na biblioteca entre sessões de escuta — nunca durante a reprodução. Seus arquivos PDF ficam no dispositivo.</string>
+    <string name="settings_ads_partners">Parceiros de anúncios podem coletar identificadores do dispositivo e dados de interação para exibir e medir anúncios. Isso é separado do conteúdo dos seus ebooks.</string>
+    <string name="settings_ads_ad_free_teaser">Uma versão sem anúncios está planejada para um lançamento futuro.</string>
+    <string name="settings_manage_ad_consent">Gerenciar consentimento de anúncios</string>
+    <string name="settings_privacy_policy">Política de privacidade</string>
+
+    <!-- Settings — about -->
+    <string name="settings_section_about">Sobre</string>
+    <string name="settings_version">Versão %1$s</string>
+    <string name="settings_crashlytics_validation">Validação do Crashlytics</string>
+    <string name="settings_send_test_non_fatal">Enviar não fatal de teste</string>
+    <string name="settings_force_test_crash">Forçar crash de teste</string>
+    <string name="settings_test_non_fatal_sent">Não fatal de teste enviado. Verifique o Crashlytics.</string>
+    <string name="settings_open_source_licenses">Licenças de código aberto</string>
+    <string name="settings_source_code">Código-fonte</string>
+
+    <!-- Open source licenses screen -->
+    <string name="licenses_back">Voltar às configurações</string>
+    <string name="licenses_title">Licenças de código aberto</string>
+    <string name="licenses_intro">O Abra é feito com software de código aberto. Toque em uma biblioteca para ver o repositório.</string>
+</resources>
