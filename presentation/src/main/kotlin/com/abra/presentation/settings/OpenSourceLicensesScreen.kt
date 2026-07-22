@@ -16,8 +16,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.abra.presentation.R
 
 @Composable
 internal fun OpenSourceLicensesScreen(
@@ -34,15 +36,15 @@ internal fun OpenSourceLicensesScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         TextButton(onClick = onBack) {
-            Text("Back to settings")
+            Text(stringResource(R.string.licenses_back))
         }
         Text(
-            text = "Open Source Licenses",
+            text = stringResource(R.string.licenses_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
         )
         Text(
-            text = "Abra is built with open source software. Tap a library to view its repository.",
+            text = stringResource(R.string.licenses_intro),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

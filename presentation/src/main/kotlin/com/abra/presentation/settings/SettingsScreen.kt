@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -35,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.abra.domain.model.LanguageOption
 import com.abra.domain.model.VoiceOption
 import com.abra.domain.model.VoiceProfile
+import com.abra.presentation.R
 
 @Composable
 fun SettingsRoute(
@@ -144,36 +146,36 @@ private fun VoiceSettingsContent(
     onVoiceSelected: (String?) -> Unit,
 ) {
     Text(
-        text = "Voice Settings",
+        text = stringResource(R.string.settings_voice_title),
         style = MaterialTheme.typography.headlineMedium,
         fontWeight = FontWeight.Bold,
     )
 
-    SettingsSection(title = "Language") {
+    SettingsSection(title = stringResource(R.string.settings_section_language)) {
         HorizontalOptions {
             LanguageOption.entries.forEach { language ->
                 FilterChip(
                     selected = state.settings.language == language,
                     onClick = { onLanguageSelected(language) },
-                    label = { Text(language.displayName) },
+                    label = { Text(language.uiLabel()) },
                 )
             }
         }
     }
 
-    SettingsSection(title = "Voice profile") {
+    SettingsSection(title = stringResource(R.string.settings_section_voice_profile)) {
         HorizontalOptions {
             VoiceProfile.entries.forEach { profile ->
                 FilterChip(
                     selected = state.settings.voiceProfile == profile,
                     onClick = { onVoiceProfileSelected(profile) },
-                    label = { Text(profile.displayName) },
+                    label = { Text(profile.uiLabel()) },
                 )
             }
         }
     }
 
-    SettingsSection(title = "Available voices") {
+    SettingsSection(title = stringResource(R.string.settings_section_available_voices)) {
         when {
             state.isLoadingVoices -> CircularProgressIndicator()
             state.errorMessage != null ->
@@ -199,30 +201,31 @@ private fun AdsAndPrivacySection(
     onPrivacyPolicyClick: () -> Unit,
     onManageAdConsentClick: () -> Unit,
 ) {
-    SettingsSection(title = "Ads & privacy") {
+    SettingsSection(title = stringResource(R.string.settings_section_ads_privacy)) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text =
-                    "Abra is free to use and supported by ads shown in the library " +
-                        "between listening sessions — never during playback. " +
-                        "Your PDF files stay on your device.",
+                text = stringResource(R.string.settings_ads_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text =
-                    "Ad partners may collect device identifiers and interaction data " +
-                        "to show and measure ads. This is separate from your ebook content.",
+                text = stringResource(R.string.settings_ads_partners),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = "An ad-free upgrade is planned for a future release.",
+                text = stringResource(R.string.settings_ads_ad_free_teaser),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            AboutLink(text = "Manage ad consent", onClick = onManageAdConsentClick)
-            AboutLink(text = "Privacy policy", onClick = onPrivacyPolicyClick)
+            AboutLink(
+                text = stringResource(R.string.settings_manage_ad_consent),
+                onClick = onManageAdConsentClick,
+            )
+            AboutLink(
+                text = stringResource(R.string.settings_privacy_policy),
+                onClick = onPrivacyPolicyClick,
+            )
         }
     }
 }
@@ -238,11 +241,11 @@ private fun AboutSection(
     onSourceRepositoryClick: () -> Unit,
     onOpenLicensesClick: () -> Unit,
 ) {
-    SettingsSection(title = "About") {
+    SettingsSection(title = stringResource(R.string.settings_section_about)) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (versionName.isNotEmpty()) {
                 Text(
-                    text = "Version $versionName",
+                    text = stringResource(R.string.settings_version, versionName),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.clickable(onClick = onVersionLabelTapped),
@@ -250,12 +253,18 @@ private fun AboutSection(
             }
             if (crashlyticsValidationUnlocked) {
                 Text(
-                    text = "Crashlytics validation",
+                    text = stringResource(R.string.settings_crashlytics_validation),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
-                AboutLink(text = "Send test non-fatal", onClick = onForceTestNonFatal)
-                AboutLink(text = "Force test crash", onClick = onForceTestCrash)
+                AboutLink(
+                    text = stringResource(R.string.settings_send_test_non_fatal),
+                    onClick = onForceTestNonFatal,
+                )
+                AboutLink(
+                    text = stringResource(R.string.settings_force_test_crash),
+                    onClick = onForceTestCrash,
+                )
                 if (validationMessage != null) {
                     Text(
                         text = validationMessage,
@@ -264,8 +273,14 @@ private fun AboutSection(
                     )
                 }
             }
-            AboutLink(text = "Open source licenses", onClick = onOpenLicensesClick)
-            AboutLink(text = "Source code", onClick = onSourceRepositoryClick)
+            AboutLink(
+                text = stringResource(R.string.settings_open_source_licenses),
+                onClick = onOpenLicensesClick,
+            )
+            AboutLink(
+                text = stringResource(R.string.settings_source_code),
+                onClick = onSourceRepositoryClick,
+            )
         }
     }
 }
@@ -336,11 +351,21 @@ private fun VoiceList(
                     },
                 )
                 Column {
-                    val connectionLabel = if (voice.requiresNetwork) "Network" else "Local/system"
+                    val connectionLabel =
+                        if (voice.requiresNetwork) {
+                            stringResource(R.string.settings_voice_connection_network)
+                        } else {
+                            stringResource(R.string.settings_voice_connection_local)
+                        }
 
                     Text(voice.name)
                     Text(
-                        text = "${voice.profile.displayName} - $connectionLabel",
+                        text =
+                            stringResource(
+                                R.string.settings_voice_subtitle,
+                                voice.profile.uiLabel(),
+                                connectionLabel,
+                            ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

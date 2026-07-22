@@ -1,5 +1,6 @@
 package com.abra.presentation.settings
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.abra.domain.logging.AppLogger
@@ -16,7 +17,9 @@ import com.abra.domain.usecase.ObserveVoiceSettingsUseCase
 import com.abra.domain.usecase.UpdateVoiceIdUseCase
 import com.abra.domain.usecase.UpdateVoiceLanguageUseCase
 import com.abra.domain.usecase.UpdateVoiceProfileUseCase
+import com.abra.presentation.R
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,6 +32,7 @@ import kotlinx.coroutines.launch
 class SettingsViewModel
     @Inject
     constructor(
+        @ApplicationContext private val appContext: Context,
         private val observeVoiceSettings: ObserveVoiceSettingsUseCase,
         private val updateVoiceLanguage: UpdateVoiceLanguageUseCase,
         private val updateVoiceProfile: UpdateVoiceProfileUseCase,
@@ -78,7 +82,9 @@ class SettingsViewModel
                                 it.copy(
                                     availableVoices = emptyList(),
                                     isLoadingVoices = false,
-                                    errorMessage = error.message ?: "Unable to load voices.",
+                                    errorMessage =
+                                        error.message
+                                            ?: appContext.getString(R.string.settings_error_load_voices),
                                 )
                             }
                         }
@@ -146,7 +152,10 @@ class SettingsViewModel
                 attributes,
             )
             _uiState.update {
-                it.copy(validationMessage = "Test non-fatal sent. Check Crashlytics.")
+                it.copy(
+                    validationMessage =
+                        appContext.getString(R.string.settings_test_non_fatal_sent),
+                )
             }
         }
 

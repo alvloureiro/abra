@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -32,6 +33,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.abra.domain.model.Ebook
 import com.abra.domain.model.EbookExtractionStatus
+import com.abra.presentation.R
 import com.abra.presentation.monetization.AdBannerSlot
 import com.abra.presentation.monetization.BannerAdCompositor
 
@@ -68,6 +70,7 @@ private fun LibraryScreen(
     bannerCompositor: BannerAdCompositor,
     modifier: Modifier = Modifier,
 ) {
+    val importPdfCd = stringResource(R.string.library_import_pdf_cd)
     Column(
         modifier =
             modifier
@@ -82,12 +85,12 @@ private fun LibraryScreen(
         ) {
             Column {
                 Text(
-                    text = "Abra",
+                    text = stringResource(R.string.app_display_name),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = "PDF audio ebooks",
+                    text = stringResource(R.string.app_tagline),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -97,10 +100,16 @@ private fun LibraryScreen(
                 enabled = !state.isImporting,
                 modifier =
                     Modifier.semantics {
-                        contentDescription = "Import PDF ebook"
+                        contentDescription = importPdfCd
                     },
             ) {
-                Text(if (state.isImporting) "Importing" else "Add PDF")
+                Text(
+                    if (state.isImporting) {
+                        stringResource(R.string.library_importing)
+                    } else {
+                        stringResource(R.string.library_add_pdf)
+                    },
+                )
             }
         }
 
@@ -150,15 +159,15 @@ private fun EmptyLibrary(onImport: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            text = "No ebooks yet",
+            text = stringResource(R.string.library_empty_title),
             style = MaterialTheme.typography.titleLarge,
         )
         Text(
-            text = "Add a text-based PDF to start listening.",
+            text = stringResource(R.string.library_empty_body),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         OutlinedButton(onClick = onImport) {
-            Text("Choose PDF")
+            Text(stringResource(R.string.library_choose_pdf))
         }
     }
 }
@@ -168,6 +177,7 @@ private fun EbookRow(
     ebook: Ebook,
     onListen: () -> Unit,
 ) {
+    val listenCd = stringResource(R.string.library_listen_to_cd, ebook.metadata.title)
     Card(
         colors =
             CardDefaults.cardColors(
@@ -197,7 +207,7 @@ private fun EbookRow(
             )
 
             Text(
-                text = ebook.statusLabel(),
+                text = ebookStatusLabel(ebook),
                 style = MaterialTheme.typography.bodyMedium,
                 color =
                     when (ebook.extractionStatus) {
@@ -216,27 +226,30 @@ private fun EbookRow(
                 enabled = ebook.extractionStatus == EbookExtractionStatus.READY,
                 modifier =
                     Modifier.semantics {
-                        contentDescription = "Listen to ${ebook.metadata.title}"
+                        contentDescription = listenCd
                     },
             ) {
-                Text("Listen")
+                Text(stringResource(R.string.library_listen))
             }
         }
     }
 }
 
-private fun Ebook.statusLabel(): String =
-    when (extractionStatus) {
-        EbookExtractionStatus.PENDING -> "Extracting text"
+@Composable
+private fun ebookStatusLabel(ebook: Ebook): String =
+    when (ebook.extractionStatus) {
+        EbookExtractionStatus.PENDING -> stringResource(R.string.library_status_extracting)
         EbookExtractionStatus.READY ->
-            progress?.let { savedProgress ->
+            ebook.progress?.let { savedProgress ->
                 val segmentNumber = savedProgress.segmentIndex + 1
                 if (savedProgress.completed) {
-                    "Completed"
+                    stringResource(R.string.library_status_completed)
                 } else {
-                    "Progress saved at segment $segmentNumber"
+                    stringResource(R.string.library_status_progress_segment, segmentNumber)
                 }
-            } ?: "Ready to listen"
-        EbookExtractionStatus.UNSUPPORTED -> extractionMessage ?: "Unsupported PDF"
-        EbookExtractionStatus.FAILED -> extractionMessage ?: "Import failed"
+            } ?: stringResource(R.string.library_status_ready)
+        EbookExtractionStatus.UNSUPPORTED ->
+            ebook.extractionMessage ?: stringResource(R.string.library_status_unsupported)
+        EbookExtractionStatus.FAILED ->
+            ebook.extractionMessage ?: stringResource(R.string.library_status_failed)
     }

@@ -1,12 +1,15 @@
 package com.abra.presentation.reader
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.abra.domain.model.PlaybackStatus
 import com.abra.domain.usecase.ReaderPlaybackUseCases
 import com.abra.domain.usecase.ReaderProgressUseCases
 import com.abra.domain.usecase.ReaderQueryUseCases
+import com.abra.presentation.R
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,6 +27,7 @@ import javax.inject.Inject
 class ReaderViewModel
     @Inject
     constructor(
+        @ApplicationContext private val appContext: Context,
         private val queryUseCases: ReaderQueryUseCases,
         private val playbackUseCases: ReaderPlaybackUseCases,
         private val progressUseCases: ReaderProgressUseCases,
@@ -80,7 +84,7 @@ class ReaderViewModel
             val ebook = state.ebook ?: return
             if (state.segments.isEmpty()) {
                 _uiState.update {
-                    it.copy(errorMessage = "This ebook has no extracted text to play.")
+                    it.copy(errorMessage = appContext.getString(R.string.reader_error_no_text))
                 }
                 return
             }

@@ -1,20 +1,15 @@
 package com.abra.presentation.player
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import com.abra.domain.model.AudioPlaybackState
 import com.abra.domain.model.PlaybackStatus
+import com.abra.presentation.R
 
 data class NowPlayingUiState(
     val playbackState: AudioPlaybackState = AudioPlaybackState(),
     val ebookTitle: String? = null,
 ) {
-    val segmentLabel: String
-        get() {
-            val total = playbackState.totalSegments
-            if (total <= 0) return "Listening"
-            val segment = playbackState.segmentIndex.coerceIn(0, total - 1)
-            return "Segment ${segment + 1} of $total"
-        }
-
     val progress: Float
         get() {
             val total = playbackState.totalSegments
@@ -23,6 +18,14 @@ data class NowPlayingUiState(
             val index = playbackState.segmentIndex.coerceIn(0, total - 1)
             return ((index + 1).toFloat() / total).coerceIn(0f, 1f)
         }
+}
+
+@Composable
+fun NowPlayingUiState.segmentLabel(): String {
+    val total = playbackState.totalSegments
+    if (total <= 0) return stringResource(R.string.mini_player_listening)
+    val segment = playbackState.segmentIndex.coerceIn(0, total - 1)
+    return stringResource(R.string.mini_player_segment, segment + 1, total)
 }
 
 fun AudioPlaybackState.shouldShowMiniPlayer(): Boolean =

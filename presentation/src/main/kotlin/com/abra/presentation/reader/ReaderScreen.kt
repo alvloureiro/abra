@@ -18,6 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -26,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.abra.domain.model.PlaybackStatus
+import com.abra.presentation.R
 
 @Composable
 fun ReaderRoute(
@@ -70,7 +72,7 @@ private fun ReaderScreen(
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         Text(
-            text = "Listen",
+            text = stringResource(R.string.reader_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
         )
@@ -109,7 +111,7 @@ private fun ReaderContent(
     val ebook = state.ebook
     if (ebook == null) {
         Text(
-            text = "Ebook was not found.",
+            text = stringResource(R.string.reader_ebook_not_found),
             color = MaterialTheme.colorScheme.error,
             modifier = modifier,
         )
@@ -155,7 +157,7 @@ private fun ReaderSummary(
             overflow = TextOverflow.Ellipsis,
         )
         Text(
-            text = "$segmentCount listening segments",
+            text = stringResource(R.string.reader_segment_count, segmentCount),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -164,12 +166,13 @@ private fun ReaderSummary(
 @Composable
 private fun ReaderProgress(state: ReaderUiState) {
     val progress = state.playbackProgress()
+    val progressCd = stringResource(R.string.reader_progress_cd)
     LinearProgressIndicator(
         progress = { progress },
         modifier =
             Modifier
                 .fillMaxWidth()
-                .semantics { contentDescription = "Listening progress" },
+                .semantics { contentDescription = progressCd },
     )
     Text(
         text = state.progressLabel(),
@@ -188,11 +191,11 @@ private fun EmptyReader(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            text = "Choose an ebook from Library.",
+            text = stringResource(R.string.reader_empty_title),
             style = MaterialTheme.typography.titleMedium,
         )
         Text(
-            text = "Your listening session will appear here.",
+            text = stringResource(R.string.reader_empty_body),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -204,6 +207,14 @@ private fun PlaybackControls(
     canPlay: Boolean,
     actions: ReaderActions,
 ) {
+    val skipBackwardCd = stringResource(R.string.playback_skip_backward_cd)
+    val pauseCd = stringResource(R.string.playback_pause_cd)
+    val resumeCd = stringResource(R.string.playback_resume_cd)
+    val loadingCd = stringResource(R.string.playback_loading_cd)
+    val startCd = stringResource(R.string.playback_start_cd)
+    val stopCd = stringResource(R.string.playback_stop_cd)
+    val skipForwardCd = stringResource(R.string.playback_skip_forward_cd)
+
     Row(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -211,61 +222,61 @@ private fun PlaybackControls(
         OutlinedButton(
             onClick = actions.onSkipBackward,
             enabled = canPlay,
-            modifier = Modifier.semantics { contentDescription = "Skip backward" },
+            modifier = Modifier.semantics { contentDescription = skipBackwardCd },
         ) {
-            Text("Back")
+            Text(stringResource(R.string.playback_back))
         }
 
         when (status) {
             PlaybackStatus.PLAYING ->
                 Button(
                     onClick = actions.onPause,
-                    modifier = Modifier.semantics { contentDescription = "Pause playback" },
+                    modifier = Modifier.semantics { contentDescription = pauseCd },
                 ) {
-                    Text("Pause")
+                    Text(stringResource(R.string.playback_pause))
                 }
 
             PlaybackStatus.PAUSED ->
                 Button(
                     onClick = actions.onResume,
-                    modifier = Modifier.semantics { contentDescription = "Resume playback" },
+                    modifier = Modifier.semantics { contentDescription = resumeCd },
                 ) {
-                    Text("Resume")
+                    Text(stringResource(R.string.playback_resume))
                 }
 
             PlaybackStatus.LOADING ->
                 Button(
                     onClick = {},
                     enabled = false,
-                    modifier = Modifier.semantics { contentDescription = "Loading playback" },
+                    modifier = Modifier.semantics { contentDescription = loadingCd },
                 ) {
-                    Text("Loading...")
+                    Text(stringResource(R.string.playback_loading))
                 }
 
             else ->
                 Button(
                     onClick = actions.onPlay,
                     enabled = canPlay,
-                    modifier = Modifier.semantics { contentDescription = "Start playback" },
+                    modifier = Modifier.semantics { contentDescription = startCd },
                 ) {
-                    Text("Play")
+                    Text(stringResource(R.string.playback_play))
                 }
         }
 
         OutlinedButton(
             onClick = actions.onStop,
             enabled = canPlay && status != PlaybackStatus.IDLE,
-            modifier = Modifier.semantics { contentDescription = "Stop playback" },
+            modifier = Modifier.semantics { contentDescription = stopCd },
         ) {
-            Text("Stop")
+            Text(stringResource(R.string.playback_stop))
         }
 
         OutlinedButton(
             onClick = actions.onSkipForward,
             enabled = canPlay,
-            modifier = Modifier.semantics { contentDescription = "Skip forward" },
+            modifier = Modifier.semantics { contentDescription = skipForwardCd },
         ) {
-            Text("Next")
+            Text(stringResource(R.string.playback_next))
         }
     }
 }
@@ -292,20 +303,27 @@ private fun ReaderUiState.playbackProgress(): Float {
     return ((index + 1).toFloat() / total).coerceIn(0f, 1f)
 }
 
+@Composable
 private fun ReaderUiState.progressLabel(): String {
-    if (segments.isEmpty()) return "No extracted text available."
+    if (segments.isEmpty()) return stringResource(R.string.reader_no_extracted_text)
     val segment =
         if (playbackState.ebookId == ebook?.id) {
             playbackState.segmentIndex
         } else {
             progress?.segmentIndex ?: 0
         }.coerceIn(0, segments.lastIndex)
+    val segmentNumber = segment + 1
+    val total = segments.size
     return when (playbackState.status) {
-        PlaybackStatus.PLAYING -> "Playing segment ${segment + 1} of ${segments.size}"
-        PlaybackStatus.PAUSED -> "Paused at segment ${segment + 1} of ${segments.size}"
-        PlaybackStatus.LOADING -> "Loading segment ${segment + 1} of ${segments.size}"
-        PlaybackStatus.COMPLETED -> "Completed"
-        PlaybackStatus.ERROR -> playbackState.message ?: "Playback error"
-        else -> "Ready at segment ${segment + 1} of ${segments.size}"
+        PlaybackStatus.PLAYING ->
+            stringResource(R.string.reader_playing_segment, segmentNumber, total)
+        PlaybackStatus.PAUSED ->
+            stringResource(R.string.reader_paused_segment, segmentNumber, total)
+        PlaybackStatus.LOADING ->
+            stringResource(R.string.reader_loading_segment, segmentNumber, total)
+        PlaybackStatus.COMPLETED -> stringResource(R.string.reader_completed)
+        PlaybackStatus.ERROR ->
+            playbackState.message ?: stringResource(R.string.reader_playback_error)
+        else -> stringResource(R.string.reader_ready_segment, segmentNumber, total)
     }
 }

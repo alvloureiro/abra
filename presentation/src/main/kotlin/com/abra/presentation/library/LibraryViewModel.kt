@@ -1,5 +1,6 @@
 package com.abra.presentation.library
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.abra.domain.logging.AppLogger
@@ -9,7 +10,6 @@ import com.abra.domain.logging.LogLevel
 import com.abra.domain.logging.LogTag
 import com.abra.domain.logging.LoggingErrorCode
 import com.abra.domain.monetization.model.AdPlacement
-import com.abra.domain.monetization.model.AdSlotUiState
 import com.abra.domain.monetization.model.canRequestAds
 import com.abra.domain.monetization.usecase.LoadBannerAdUseCase
 import com.abra.domain.monetization.usecase.ObserveAdConsentStateUseCase
@@ -18,7 +18,9 @@ import com.abra.domain.monetization.usecase.ResolveLibraryBannerStateUseCase
 import com.abra.domain.usecase.GetEbooksUseCase
 import com.abra.domain.usecase.ImportEbookUseCase
 import com.abra.domain.usecase.ObservePlaybackStateUseCase
+import com.abra.presentation.R
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,6 +35,7 @@ import kotlinx.coroutines.launch
 class LibraryViewModel
     @Inject
     constructor(
+        @ApplicationContext private val appContext: Context,
         private val getEbooks: GetEbooksUseCase,
         private val importEbook: ImportEbookUseCase,
         private val observeAdConsentState: ObserveAdConsentStateUseCase,
@@ -69,7 +72,9 @@ class LibraryViewModel
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                errorMessage = error.message ?: "Unable to load library.",
+                                errorMessage =
+                                    error.message
+                                        ?: appContext.getString(R.string.library_error_load),
                             )
                         }
                     }.collect { ebooks ->
@@ -130,7 +135,11 @@ class LibraryViewModel
                             LogAttributes.builder().feature(LogTag.IMPORT).build(),
                         )
                         _uiState.update {
-                            it.copy(errorMessage = error.message ?: "Unable to import ebook.")
+                            it.copy(
+                                errorMessage =
+                                    error.message
+                                        ?: appContext.getString(R.string.library_error_import),
+                            )
                         }
                     }
                 _uiState.update { it.copy(isImporting = false) }

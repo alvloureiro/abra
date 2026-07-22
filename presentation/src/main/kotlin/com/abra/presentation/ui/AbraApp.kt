@@ -16,9 +16,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.abra.domain.model.AudioPlaybackState
+import com.abra.presentation.R
 import com.abra.presentation.library.LibraryRoute
 import com.abra.presentation.monetization.BannerAdCompositor
 import com.abra.presentation.navigation.ListenSessionCallbacks
@@ -140,8 +143,8 @@ private fun AbraBottomBar(
                 NavigationBarItem(
                     selected = destination == item,
                     onClick = { onDestinationChange(item) },
-                    label = { Text(item.label) },
-                    icon = { Text(item.iconLabel) },
+                    label = { Text(stringResource(item.labelRes)) },
+                    icon = { Text(stringResource(item.iconLabelRes)) },
                 )
             }
         }
@@ -178,10 +181,10 @@ private fun AbraMainContent(
 }
 
 internal enum class MainDestination(
-    val label: String,
-    val iconLabel: String,
+    @StringRes val labelRes: Int,
+    @StringRes val iconLabelRes: Int,
 ) {
-    Library("Library", "Books"),
-    Listen("Listen", "Play"),
-    Settings("Settings", "Voice"),
+    Library(R.string.nav_library, R.string.nav_library_icon),
+    Listen(R.string.nav_listen, R.string.nav_listen_icon),
+    Settings(R.string.nav_settings, R.string.nav_settings_icon),
 }
