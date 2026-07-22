@@ -108,6 +108,18 @@ android {
         xmlReport = true
     }
 
+    androidResources {
+        localeFilters +=
+            listOf(
+                "en-rUS",
+                "en-rGB",
+                "es-rES",
+                "b+es+419",
+                "pt-rBR",
+                "pt-rPT",
+            )
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -133,6 +145,7 @@ dependencies {
     implementation(libs.activity)
     implementation(libs.activity.compose)
     implementation(libs.androidx.annotation)
+    implementation(libs.appcompat)
     implementation(libs.androidx.core)
     implementation(libs.androidx.fragment)
     implementation(libs.compose.runtime)
