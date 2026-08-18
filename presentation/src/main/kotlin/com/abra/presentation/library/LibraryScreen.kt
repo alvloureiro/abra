@@ -70,7 +70,6 @@ private fun LibraryScreen(
     bannerCompositor: BannerAdCompositor,
     modifier: Modifier = Modifier,
 ) {
-    val importPdfCd = stringResource(R.string.library_import_pdf_cd)
     Column(
         modifier =
             modifier
@@ -78,40 +77,10 @@ private fun LibraryScreen(
                 .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column {
-                Text(
-                    text = stringResource(R.string.app_display_name),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    text = stringResource(R.string.app_tagline),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Button(
-                onClick = onImport,
-                enabled = !state.isImporting,
-                modifier =
-                    Modifier.semantics {
-                        contentDescription = importPdfCd
-                    },
-            ) {
-                Text(
-                    if (state.isImporting) {
-                        stringResource(R.string.library_importing)
-                    } else {
-                        stringResource(R.string.library_add_pdf)
-                    },
-                )
-            }
-        }
+        LibraryHeader(
+            isImporting = state.isImporting,
+            onImport = onImport,
+        )
 
         AdBannerSlot(
             state = state.bannerAdState,
@@ -144,6 +113,48 @@ private fun LibraryScreen(
                         )
                     }
                 }
+        }
+    }
+}
+
+@Composable
+private fun LibraryHeader(
+    isImporting: Boolean,
+    onImport: () -> Unit,
+) {
+    val importPdfCd = stringResource(R.string.library_import_pdf_cd)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column {
+            Text(
+                text = stringResource(R.string.app_display_name),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = stringResource(R.string.app_tagline),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Button(
+            onClick = onImport,
+            enabled = !isImporting,
+            modifier =
+                Modifier.semantics {
+                    contentDescription = importPdfCd
+                },
+        ) {
+            Text(
+                if (isImporting) {
+                    stringResource(R.string.library_importing)
+                } else {
+                    stringResource(R.string.library_add_pdf)
+                },
+            )
         }
     }
 }

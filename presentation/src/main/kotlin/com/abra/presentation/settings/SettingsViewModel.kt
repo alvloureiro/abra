@@ -94,7 +94,9 @@ class SettingsViewModel
                                     isLoadingVoices = false,
                                     errorMessage =
                                         error.message
-                                            ?: appContext.getString(R.string.settings_error_load_voices),
+                                            ?: appContext.getString(
+                                                R.string.settings_error_load_voices,
+                                            ),
                                 )
                             }
                         }

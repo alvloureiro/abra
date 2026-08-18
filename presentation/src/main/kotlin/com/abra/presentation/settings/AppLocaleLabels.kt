@@ -22,6 +22,7 @@ fun AppLocale.uiLabel(): String =
 @Composable
 fun AppLocalePreference.uiLabel(): String =
     when (this) {
-        AppLocalePreference.FollowSystem -> stringResource(R.string.settings_app_language_follow_system)
+        AppLocalePreference.FollowSystem ->
+            stringResource(R.string.settings_app_language_follow_system)
         is AppLocalePreference.Explicit -> locale.uiLabel()
     }
