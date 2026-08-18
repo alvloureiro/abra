@@ -24,34 +24,27 @@ object AppLocaleResolver {
     fun mapSystemTag(tag: String): AppLocale? {
         val normalized = tag.trim().replace('_', '-')
         if (normalized.isEmpty()) return null
+        return AppLocale.fromTag(normalized) ?: mapLanguageAndRegion(normalized)
+    }
 
-        AppLocale.fromTag(normalized)?.let { return it }
-
+    private fun mapLanguageAndRegion(normalized: String): AppLocale? {
         val parts = normalized.split('-')
         val language = parts.firstOrNull()?.lowercase() ?: return null
         val region = parts.getOrNull(1)?.uppercase()
-
         return when (language) {
-            "en" ->
-                when (region) {
-                    "GB", "UK" -> AppLocale.EN_GB
-                    else -> AppLocale.EN_US
-                }
-            "es" ->
-                when (region) {
-                    "ES" -> AppLocale.ES_ES
-                    "419" -> AppLocale.ES_419
-                    null -> AppLocale.ES_419
-                    else -> AppLocale.ES_419
-                }
-            "pt" ->
-                when (region) {
-                    "PT" -> AppLocale.PT_PT
-                    "BR" -> AppLocale.PT_BR
-                    null -> AppLocale.PT_BR
-                    else -> AppLocale.PT_BR
-                }
+            "en" -> mapEnglish(region)
+            "es" -> mapSpanish(region)
+            "pt" -> mapPortuguese(region)
             else -> null
         }
     }
+
+    private fun mapEnglish(region: String?): AppLocale =
+        if (region == "GB" || region == "UK") AppLocale.EN_GB else AppLocale.EN_US
+
+    private fun mapSpanish(region: String?): AppLocale =
+        if (region == "ES") AppLocale.ES_ES else AppLocale.ES_419
+
+    private fun mapPortuguese(region: String?): AppLocale =
+        if (region == "PT") AppLocale.PT_PT else AppLocale.PT_BR
 }
