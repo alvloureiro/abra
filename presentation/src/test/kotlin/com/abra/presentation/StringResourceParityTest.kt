@@ -53,7 +53,12 @@ class StringResourceParityTest {
     }
 
     private fun stringKeys(file: File): Set<String> {
-        val namePattern = Regex("""<string\s+name="([^"]+)"""")
-        return namePattern.findAll(file.readText()).map { it.groupValues[1] }.toSet()
+        val stringPattern = Regex("""<string\s+name="([^"]+)"""")
+        val pluralPattern = Regex("""<plurals\s+name="([^"]+)"""")
+        val text = file.readText()
+        return (
+            stringPattern.findAll(text).map { it.groupValues[1] } +
+                pluralPattern.findAll(text).map { it.groupValues[1] }
+        ).toSet()
     }
 }

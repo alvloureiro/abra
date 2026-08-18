@@ -31,7 +31,10 @@
     <!-- Reader / Listen -->
     <string name="reader_title">Ouvir</string>
     <string name="reader_ebook_not_found">Ebook não encontrado.</string>
-    <string name="reader_segment_count">%1$d segmentos de escuta</string>
+    <plurals name="reader_segment_count">
+        <item quantity="one">%1$d segmento de escuta</item>
+        <item quantity="other">%1$d segmentos de escuta</item>
+    </plurals>
     <string name="reader_progress_cd">Progresso da escuta</string>
     <string name="reader_empty_title">Escolha um ebook na Biblioteca.</string>
     <string name="reader_empty_body">Sua sessão de escuta aparecerá aqui.</string>

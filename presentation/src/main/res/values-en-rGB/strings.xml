@@ -31,7 +31,10 @@
     <!-- Reader / Listen -->
     <string name="reader_title">Listen</string>
     <string name="reader_ebook_not_found">E-book was not found.</string>
-    <string name="reader_segment_count">%1$d listening segments</string>
+    <plurals name="reader_segment_count">
+        <item quantity="one">%1$d listening segment</item>
+        <item quantity="other">%1$d listening segments</item>
+    </plurals>
     <string name="reader_progress_cd">Listening progress</string>
     <string name="reader_empty_title">Choose an e-book from Library.</string>
     <string name="reader_empty_body">Your listening session will appear here.</string>
