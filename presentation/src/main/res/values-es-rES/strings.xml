@@ -33,6 +33,7 @@
     <string name="reader_ebook_not_found">No se encontró el ebook.</string>
     <plurals name="reader_segment_count">
         <item quantity="one">%1$d segmento de escucha</item>
+        <item quantity="many">%1$d segmentos de escucha</item>
         <item quantity="other">%1$d segmentos de escucha</item>
     </plurals>
     <string name="reader_progress_cd">Progreso de escucha</string>
